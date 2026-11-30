@@ -144,6 +144,10 @@
     background: var(--accent); color: #0A1414; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
   .step h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; } .step p { margin: 0; color: var(--dim); font-size: 14.5px; }
 
+  .cta2 { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent);
+    font-weight: 600; text-decoration: none; transition: background .2s; }
+  .cta2:hover { background: rgba(155,234,211,.08); }
+  .cta2 svg { width: 18px; height: 18px; }
   .final { text-align: center; padding: 88px 0 96px; }
   .final img { width: 72px; height: 72px; margin-bottom: 18px; }
   .final .sub { margin: 0 auto 32px; }
@@ -384,6 +388,20 @@
     </div>
   </section>
 
+  <section class="block" id="lite">
+    <div class="wrap lite">
+      <div>
+        <h2 class="reveal">Un ancien téléphone ? <b>Halo Lite.</b></h2>
+        <p class="sub reveal">La version légère de Halo, pour les téléphones et tablettes de plusieurs années (Android 5 ou plus, 2 Go de mémoire suffisent). Moins de 100 Ko, elle démarre vite et consomme très peu : accueil, dock, tiroir en grille ou en liste, recherche et widgets Android, sans rien de superflu.</p>
+        <a class="cta2 reveal" href="lite/" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          Télécharger Halo Lite
+        </a>
+        <div class="meta" id="lver">Android 5 ou plus · fichier APK</div>
+      </div>
+    </div>
+  </section>
+
   <section class="final">
     <div class="wrap">
       <img src="icon.svg" alt="" class="reveal">
@@ -427,9 +445,13 @@
   try {
     const r = await fetch('https://api.github.com/repos/djoneb/cyberdeck-releases/releases?per_page=100');
     if (!r.ok) return;
-    const rel = (await r.json()).filter(x => /^halo-\d+$/.test(x.tag_name) && !x.draft && !x.prerelease)
+    const all = await r.json();
+    const rel = all.filter(x => /^halo-\d+$/.test(x.tag_name) && !x.draft && !x.prerelease)
       .sort((a, b) => +b.tag_name.slice(5) - +a.tag_name.slice(5))[0];
     if (rel) document.getElementById('ver').textContent = 'Version ' + rel.tag_name.slice(5) + ' · Android 10 ou plus · fichier APK';
+    const lite = all.filter(x => /^halolite-\d+$/.test(x.tag_name) && !x.draft && !x.prerelease)
+      .sort((a, b) => +b.tag_name.slice(9) - +a.tag_name.slice(9))[0];
+    if (lite) document.getElementById('lver').textContent = 'Version ' + lite.tag_name.slice(9) + ' · Android 5 ou plus · fichier APK';
   } catch (e) {}
 })();
 </script>
