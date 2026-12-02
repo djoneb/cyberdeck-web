@@ -54,5 +54,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # GitHub met parfois quelques secondes à enregistrer l'envoi : sans cette pause, la mise en ligne ne le trouve pas.
+      - name: Wait for artifact
+        run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
