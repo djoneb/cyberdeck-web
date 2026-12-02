@@ -127,6 +127,14 @@
 .hc-icard { width: min(78vw, 340px); }
 .hc-icard .hc-card { transition: transform .2s; pointer-events: none; }
 .hc-icard .hc-inner { transition: none; }
+/* Épaisseur de la carte inspectée : recto et verso décalés, tranches entre les deux */
+.hc-thick { --th: 9px; }
+.hc-thick .hc-face { transform: translateZ(calc(var(--th) / 2)); }
+.hc-thick .hc-back { transform: rotateY(180deg) translateZ(calc(var(--th) / 2)); }
+.hc-edge { position: absolute; inset: 0; transform: translateZ(calc(var(--z) * var(--th))); pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--k) 55%, #05090d), color-mix(in srgb, var(--k) 25%, #0a1219) 50%, color-mix(in srgb, var(--k) 55%, #05090d));
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+.hm-body .hc-edge { clip-path: none; border-radius: 18px; }
 .hc-icard { filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .7)); }
 .hc-ihint { font: 12px var(--hc-mono); color: var(--hc-dim); letter-spacing: .1em; text-align: center; }
 .hc-ibar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

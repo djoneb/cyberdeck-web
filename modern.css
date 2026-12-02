@@ -59,7 +59,7 @@ h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
 .ring img { clip-path: none; border-radius: 50%; }
 .ring .lvl { border-radius: 999px; font-family: Inter, sans-serif; font-weight: 700; }
 .ring .pct { border-radius: 999px; }
-#toast { border-radius: 999px; background: #0c1e26; box-shadow: 0 0 22px rgba(43, 240, 255, .25); }
+#toast { border-radius: 999px; background: linear-gradient(135deg, #1b4f63, #0b1f2b); border-color: rgba(43, 240, 255, .55); color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
 
 /* Fenêtres, contacts, lieux, quêtes, marché */
 .overlay { background: rgba(4, 10, 16, .93); }

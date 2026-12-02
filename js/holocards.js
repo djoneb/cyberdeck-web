@@ -548,15 +548,18 @@ function deckKey(c, sort) {
   if (c.runner) return ['runner', 'Runners inconnus', '#ff3b4e'];
   return ['secret', 'Événements secrets', '#f4fbff'];
 }
-/** Sortir une carte du deck : on la fait pivoter dans tous les sens (glisser), on la retourne, on zoome. */
+/** Sortir une carte du deck : on la fait pivoter à gauche et à droite (glisser), on la retourne, on zoome. La carte a une épaisseur. */
 function inspect(c) {
   const ov = document.createElement('div'); ov.className = 'hc hc-insp';
   ov.innerHTML = `<div class="hc-istage"><div class="hc-icard">${cardHtml(c, true, false)}</div></div>
-    <div class="hc-ihint">Glisse pour faire pivoter la carte · double-touche pour la retourner</div>
+    <div class="hc-ihint">Glisse à gauche ou à droite pour faire pivoter la carte · double-touche pour la retourner</div>
     <div class="hc-ibar"><button type="button" class="hc-btn" data-a="face">⟲ Face</button><button type="button" class="hc-btn" data-a="flip">⇄ Retourner</button><button type="button" class="hc-btn" data-a="close">✕ Ranger dans le deck</button></div>`;
   document.body.appendChild(ov); paintCanvases(ov);
   const card = ov.querySelector('.hc-card'), inner = ov.querySelector('.hc-inner'), stage = ov.querySelector('.hc-istage');
-  let rx = -8, ry = -18, vx = 0, vy = 0, zoom = 1, drag = null, raf = 0, animT = 0, target = null;
+  // Épaisseur : tranches empilées entre le recto et le verso, visibles quand la carte est de profil
+  card.classList.add('hc-thick');
+  inner.insertAdjacentHTML('afterbegin', Array.from({ length: 13 }, (_, i) => `<i class="hc-edge" style="--z:${(i / 12 - 0.5).toFixed(3)}"></i>`).join(''));
+  let rx = 0, ry = -18, vx = 0, vy = 0, zoom = 1, drag = null, raf = 0, animT = 0, target = null;
   const apply = () => {
     inner.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     card.style.transform = `scale(${zoom})`;
@@ -572,7 +575,7 @@ function inspect(c) {
   const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
   stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; vx = vy = 0; target = null; stage.setPointerCapture(e.pointerId); kick(); });
   stage.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
-    ry += dx * 0.5; rx -= dy * 0.5; vy = dx * 0.5; vx = -dy * 0.5; apply(); });
+    ry += dx * 0.5; vy = dx * 0.5; apply(); });   // rotation horizontale seulement (pas de bascule haut/bas)
   const up = () => { drag = null; kick(); };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.max(0.6, Math.min(1.8, zoom - e.deltaY * 0.0015)); apply(); }, { passive: false });
@@ -585,7 +588,7 @@ function inspect(c) {
     if (a === 'flip') target = flipTarget();
     kick(); });
   // petite entrée : la carte sort du deck en tournant
-  ry = -200; target = [-8, -18]; kick();
+  ry = -200; target = [0, -18]; kick();
 }
 /** Révélation des nouvelles cartes, une par une. */
 function reveal(ids, onDone) {
