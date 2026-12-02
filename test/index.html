@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[TEST] Cyberdeck // NC-OS Web</title>
+<meta name="description" content="La partie Netrunner de Cyberdeck, sur ordinateur : profil, NEURA, jeux et contacts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="holocards.css">
+<link rel="stylesheet" href="test/modern.css">
+</head>
+<body>
+<div class="frame">
+  <header class="top">
+    <a class="brand" href="test/"><b class="glitch">CYBERDECK</b><span class="mono">NC-OS // WEB</span></a>
+    <nav id="nav"></nav>
+    <span class="mono dim" id="savestate"></span>
+    <a class="btn main dlbtn" href="test/telecharger.html">⭳ TÉLÉCHARGER L'APPLI</a>
+  </header>
+  <main id="view"></main>
+  <footer class="credits" id="credits">
+    <div class="label">CRÉDITS</div>
+    <div class="credbox">
+      <b class="glitch cr-name">CYBERDECK LAUNCHER</b>
+      <span class="cr-l">Imaginé et conçu par <strong>Benjamin Lambot</strong></span>
+      <span class="cr-l cr-ai">Réalisé avec <strong>Claude</strong> (Anthropic)</span>
+      <span class="mono dim cr-s">Site web, application Android et jeu : même équipe, même univers.</span>
+      <a class="mono cr-dom" href="https://simonlacroix.net/" target="_blank" rel="noopener">Nom de domaine fourni par Simon Lacroix</a>
+    </div>
+  </footer>
+</div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<div id="toast"></div>
+<a class="hostedby" href="https://simonlacroix.net/" target="_blank" rel="noopener">NOM DE DOMAINE FOURNI PAR SIMON LACROIX</a>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/holocards.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

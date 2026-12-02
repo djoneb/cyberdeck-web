@@ -1,0 +1,76 @@
+/* Page de téléchargement : compacte, même langage visuel que l'appli (coins arrondis, bleu nuit, lueur cyan) */
+html, body { overflow-x: clip; }
+.dlhero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: center; padding: 26px 0 6px; }
+.dlkick { color: var(--cy); font-size: 12px; }
+.dltitle { font: 700 clamp(40px, 5.6vw, 72px) / .98 Rajdhani, sans-serif; letter-spacing: .02em; margin-top: 8px; }
+.dltitle em { font-style: normal; color: var(--cy); text-shadow: 0 0 22px rgba(43, 240, 255, .55); }
+.dllead { font-size: 17px; line-height: 1.5; color: #cfe0e6; max-width: 520px; margin: 12px 0 0; }
+.dlctas { display: flex; flex-direction: column; gap: 8px; max-width: 440px; margin: 20px 0 12px; }
+.dlcta { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; text-decoration: none; color: var(--tx);
+  border: 1px solid rgba(43, 240, 255, .35); background: rgba(43, 240, 255, .06); transition: transform .15s, background .15s; }
+.dlcta:hover { transform: translateY(-2px); background: rgba(43, 240, 255, .12); }
+.dlcta i { font-style: normal; flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px;
+  background: rgba(43, 240, 255, .14); color: var(--cy); }
+.dlcta b { display: block; font: 700 16px Inter, sans-serif; }
+.dlcta small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; }
+.dlcta.main { background: var(--cy); color: #05080c; border-color: var(--cy); box-shadow: 0 0 26px rgba(43, 240, 255, .45); }
+.dlcta.main:hover { background: #6ff6ff; }
+.dlcta.main i { background: rgba(5, 8, 12, .14); color: #05080c; }
+.dlcta.main small { color: rgba(5, 8, 12, .7); }
+
+/* Téléphones : celui du milieu est l'écran choisi, les voisins s'écartent */
+.ph { border-radius: 28px; padding: 5px; background: #020306; aspect-ratio: 600 / 1298;
+  box-shadow: 0 0 0 1px #2a3442, 0 20px 44px rgba(0, 0, 0, .55), 0 0 32px rgba(43, 240, 255, .12); }
+.ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 23px; }
+.dlstage { position: relative; height: 520px; }
+.dlstage .ph { position: absolute; width: 215px; top: 50%; left: 50%; cursor: pointer;
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .6s, filter .6s; }
+.dlstage .ph[data-pos="c"] { transform: translate(-50%, -50%); z-index: 3; box-shadow: 0 0 0 1px #2a3442, 0 26px 54px rgba(0, 0, 0, .6), 0 0 46px rgba(43, 240, 255, .28); }
+.dlstage .ph[data-pos="l"] { transform: translate(-118%, -46%) rotate(-8deg) scale(.86); z-index: 2; filter: brightness(.6); }
+.dlstage .ph[data-pos="r"] { transform: translate(18%, -46%) rotate(8deg) scale(.86); z-index: 2; filter: brightness(.6); }
+.dlstage .ph[data-pos="h"] { transform: translate(-50%, -44%) scale(.7); z-index: 1; opacity: 0; }
+
+/* Les 4 points forts : choisir l'un d'eux met son écran devant */
+.feats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.feat { position: relative; overflow: hidden; display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; text-align: left;
+  padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(#0c1e26, #08131a); color: var(--tx); font: inherit; cursor: pointer;
+  transition: border-color .3s, background .3s; }
+.feat i { grid-row: span 2; font-style: normal; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 17px; color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent); }
+.feat b { font: 700 18px Rajdhani, sans-serif; letter-spacing: .04em; }
+.feat span { font-size: 12.5px; color: var(--dim); line-height: 1.3; }
+.feat u { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.feat.on { border-color: color-mix(in srgb, var(--c) 50%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 14%, #17404f), #0e2a38); }
+.feat.on u { animation: featbar 4s linear forwards; }
+.feat:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+@keyframes featbar { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .dlstage .ph { transition: none; } .feat.on u { animation: none; width: 100%; } }
+
+/* Installation en une ligne */
+.dlsteps { display: flex; gap: 10px; margin-top: 22px; }
+.dlsteps .step { flex: 1; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); font-size: 14px; color: #cfe0e6; }
+.dlsteps .n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 15px Rajdhani, sans-serif; color: #05080c; background: var(--accent); }
+.dlsteps b { font: 700 15px Inter, sans-serif; color: var(--tx); }
+.credits { margin-top: 26px; }
+.dlfoot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.dlfoot .btn { text-decoration: none; font-size: 15px; padding: 10px 18px; }
+
+@media (max-width: 900px) {
+  .dlhero { grid-template-columns: 1fr; padding-top: 14px; gap: 0; }
+  .dlstage { height: 400px; }
+  .dlstage .ph { width: 168px; }
+  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dlsteps { flex-direction: column; gap: 6px; }
+}
+@media (max-width: 560px) {
+  .dlstage { height: 340px; } .dlstage .ph { width: 142px; }
+  .dlctas { max-width: none; }
+  .feat { grid-template-columns: 1fr; padding: 10px 12px; }
+  .feat i { grid-row: auto; width: 30px; height: 30px; font-size: 15px; margin-bottom: 4px; }
+  .feat b { font-size: 16px; }
+}
+/* Crédits discrets */
+.credits .label { display: none; }
+.credbox { padding: 14px 16px; gap: 2px; }
+.credbox::before { display: none; }
+.cr-name { font-size: 18px; } .cr-l { font-size: 15px; } .cr-s { font-size: 11px; }
