@@ -232,8 +232,16 @@ function cardHtml(c, owned, fresh) {
 }
 function paintCanvases(root) {
   root.querySelectorAll('canvas[data-mini]').forEach(cv => portrait(cv, DATA.c[cv.dataset.mini]));
-  root.querySelectorAll('canvas[data-portrait]').forEach(cv => bigPortrait(cv, DATA.c[cv.dataset.portrait], cv.dataset.rar, +cv.dataset.tier));
-  root.querySelectorAll('canvas[data-fx]').forEach(cv => friendBackdrop(cv, cv.dataset.fx, +cv.dataset.tier, +cv.dataset.seed));
+  // Dessins de secours sous la photo : seulement si la photo manque (évite de dessiner pour rien des dizaines de cartes)
+  const paint = (cv) => { if (cv.dataset.done) return; cv.dataset.done = 1;
+    if (cv.dataset.portrait) bigPortrait(cv, DATA.c[cv.dataset.portrait], cv.dataset.rar, +cv.dataset.tier);
+    else friendBackdrop(cv, cv.dataset.fx, +cv.dataset.tier, +cv.dataset.seed); };
+  root.querySelectorAll('canvas[data-portrait], canvas[data-fx]').forEach((cv) => {
+    const img = cv.parentElement && cv.parentElement.querySelector('.hc-photo');
+    if (!img) { paint(cv); return; }
+    if (img.complete && !img.naturalWidth) { paint(cv); return; }
+    img.addEventListener('error', () => paint(cv), { once: true });
+  });
 }
 function wireCards(root) {
   root.addEventListener('click', (ev) => { const c = ev.target.closest('.hc-card'); if (c && root.contains(c)) c.classList.toggle('hc-flip'); });
@@ -317,7 +325,19 @@ function gallery(root, opts) {
 const HM_COLS = ['#ff4fd8', '#ffb547', '#ffd27a', '#5ce1e6', '#b98cff', '#e8505b', '#7cf29a', '#8fb7ff', '#ff8a5c', '#6ff3f0', '#f4fbff', '#c7a6ff'];
 /** Ajuste la taille des cartes (dessinées pour 260 px) à leur case. */
 function hmFit(root) { root.querySelectorAll('.hm-cell').forEach((cell) => { const w = cell.clientWidth; if (w) cell.firstElementChild.style.zoom = w / 260; }); }
-function hmCell(c, owned, fresh) { return `<div class="hm-cell" data-id="${c.id}" data-own="${owned ? 1 : 0}"><div class="hm-z">${cardHtml(c, owned, fresh)}</div></div>`; }
+function hmCell(c, owned, fresh) { return `<div class="hm-cell" data-id="${c.id}" data-own="${owned ? 1 : 0}" data-fresh="${fresh ? 1 : 0}"><div class="hm-z"></div></div>`; }
+let hmObs = null;
+/** Les cartes de la grille ne sont construites qu'en approchant de l'écran (défilement fluide, ouverture immédiate). */
+function hmLazy(root) {
+  if (hmObs) hmObs.disconnect();
+  const fill = (cell) => { const z = cell.firstElementChild; if (z.firstChild) return;
+    z.innerHTML = cardHtml(BY_ID[cell.dataset.id], cell.dataset.own === '1', cell.dataset.fresh === '1'); paintCanvases(z);
+    const w = cell.clientWidth; if (w) z.style.zoom = w / 260; };
+  const cells = root.querySelectorAll('.hm-cell');
+  if (!('IntersectionObserver' in window)) { cells.forEach(fill); return; }
+  hmObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { fill(e.target); hmObs.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+  cells.forEach(c => hmObs.observe(c));
+}
 function galleryModern(root, opts) {
   const got = opts.got, fresh = opts.fresh || new Set();
   root.classList.add('hc', 'hm');
@@ -367,7 +387,7 @@ function galleryModern(root, opts) {
       if (!any) h += '<p class="hm-none">Aucune carte obtenue ici pour l\'instant.</p>';
     }
     root.innerHTML = h;
-    paintCanvases(root); hmFit(root);
+    paintCanvases(root); hmFit(root); hmLazy(root);
   };
   root.onclick = (ev) => {
     const t = ev.target;
