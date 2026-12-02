@@ -13,10 +13,10 @@ html, body { overflow-x: clip; }
   background: rgba(43, 240, 255, .14); color: var(--cy); }
 .dlcta b { display: block; font: 700 16px Inter, sans-serif; }
 .dlcta small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; }
-.dlcta.main { background: var(--cy); color: #05080c; border-color: var(--cy); box-shadow: 0 0 26px rgba(43, 240, 255, .45); }
-.dlcta.main:hover { background: #6ff6ff; }
-.dlcta.main i { background: rgba(5, 8, 12, .14); color: #05080c; }
-.dlcta.main small { color: rgba(5, 8, 12, .7); }
+.dlcta.main { background: linear-gradient(135deg, #1d7d97, #145a70); color: var(--tx); border-color: rgba(43, 240, 255, .45); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.dlcta.main:hover { background: linear-gradient(135deg, #2490ad, #186a83); }
+.dlcta.main i { background: rgba(234, 246, 255, .12); color: var(--tx); }
+.dlcta.main small { color: rgba(234, 246, 255, .72); }
 
 /* Téléphones : celui du milieu est l'écran choisi, les voisins s'écartent */
 .ph { border-radius: 28px; padding: 5px; background: #020306; aspect-ratio: 600 / 1298;
