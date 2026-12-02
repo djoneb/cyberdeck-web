@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="modern.css">
 <link rel="stylesheet" href="download.css">
 </head>
 <body>
@@ -22,48 +23,47 @@
     <a class="btn dlbtn" href="./">‹ VERSION WEB</a>
   </header>
 
-  <!-- Héros : comme l'écran d'identité du profil netrunner -->
   <section class="dlhero">
     <div class="dlid">
-      <div class="label">TÉLÉCHARGEMENT // NC-OS v2.089</div>
-      <h1 class="glitch dltitle">CYBERDECK</h1>
-      <div class="dlrank">TON TÉLÉPHONE DEVIENT UN DECK DE NETRUNNER</div>
-      <p class="dim dllead">Un launcher Android complet au look cyberpunk, et un jeu de rôle qui vit au rythme de tes vraies journées : contacts, gigs, expéditions, une ville à explorer, des cartes holo à collectionner, et NEURA, l'IA qui veille sur toi.</p>
-      <a class="door dlmain" style="--c:var(--pink)" data-dl="jeu" href="https://github.com/djoneb/cyberdeck-releases/releases/latest/download/Cyberdeck-Jeu.apk" rel="noopener">
-        <i></i><span class="dic">⭳</span><b>LE JEU CYBERDECK</b><span class="mono dim tiny">LE JEU SEUL · S'INSTALLE COMME UNE APPLI · ANDROID 10+</span></a>
-      <a class="door dlmain" style="--c:var(--cy);margin-top:10px" data-dl="launcher" href="https://github.com/djoneb/cyberdeck-releases/releases/latest/download/Cyberdeck-Full.apk" rel="noopener">
-        <i></i><span class="dic">⭳</span><b>POUR UNE MEILLEURE IMMERSION : LE LAUNCHER CYBERDECK</b><span class="mono dim tiny">LE JEU INTÉGRÉ À TON ÉCRAN D'ACCUEIL · ANDROID 10+</span></a>
-      <div class="chips"><span class="chip" style="color:var(--green)">● GRATUIT</span><span class="chip" style="color:var(--cy)">● SANS PUBLICITÉ</span><span class="chip" style="color:var(--amber)">● MISES À JOUR DANS L'APPLI</span></div>
+      <div class="dlkick mono">TÉLÉCHARGEMENT // NEO-BXL 2089</div>
+      <h1 class="dltitle">Ton téléphone<br>devient un <em>deck</em>.</h1>
+      <p class="dllead">Un jeu de rôle cyberpunk qui vit au rythme de tes vraies journées : contacts, gigs, une ville à explorer, 164 cartes holo à collectionner, et NEURA, l'IA qui veille sur toi.</p>
+      <div class="dlctas">
+        <a class="dlcta main" data-dl="jeu" href="https://github.com/djoneb/cyberdeck-releases/releases/latest/download/Cyberdeck-Jeu.apk" rel="noopener"><i>⭳</i><span><b>Télécharger le jeu</b><small>Cyberdeck · le jeu seul — Android 10+</small></span></a>
+        <a class="dlcta" data-dl="launcher" href="https://github.com/djoneb/cyberdeck-releases/releases/latest/download/Cyberdeck-Full.apk" rel="noopener"><i>⭳</i><span><b>Le launcher complet</b><small>pour plus d'immersion : le jeu intégré à ton écran d'accueil</small></span></a>
+      </div>
+      <div class="chips"><span class="chip" style="color:var(--green)">● Gratuit</span><span class="chip" style="color:var(--cy)">● Sans publicité</span><span class="chip" style="color:var(--amber)">● Mises à jour dans l'appli</span></div>
     </div>
     <div class="dlstage" aria-hidden="true">
-      <div class="ph p1"><img alt="" src="assets/download/ville.jpg"></div>
-      <div class="ph p2"><img alt="" src="assets/download/home.jpg"></div>
-      <div class="ph p3"><img alt="" src="assets/download/netrunner.jpg"></div>
+      <div class="ph p1"><img alt="" src="assets/download/collection.jpg"></div>
+      <div class="ph p2"><img alt="" src="assets/download/accueil.jpg"></div>
+      <div class="ph p3"><img alt="" src="assets/download/themes.jpg"></div>
     </div>
   </section>
 
   <div class="label">À L'INTÉRIEUR</div>
   <div class="dlgal">
-    <figure><div class="ph"><img alt="Écran d'accueil du launcher" src="assets/download/home.jpg"></div><figcaption><b>L'ACCUEIL</b><span>Horloge, musique, profil et NEURA.</span></figcaption></figure>
-    <figure><div class="ph"><img alt="Page Netrunner" src="assets/download/netrunner.jpg"></div><figcaption><b>PAGE NETRUNNER</b><span>Rang, niveau et toutes les portes du jeu.</span></figcaption></figure>
-    <figure><div class="ph"><img alt="Carte de la ville" src="assets/download/ville.jpg"></div><figcaption><b>LA VILLE</b><span>Une carte vivante, de jour comme de nuit.</span></figcaption></figure>
-    <figure><div class="ph"><img alt="Holophone" src="assets/download/holophone.jpg"></div><figcaption><b>HOLOPHONE</b><span>Contacts, gigs, messages, romance.</span></figcaption></figure>
-    <figure><div class="ph"><img alt="Cartes holo" src="assets/download/cartes.jpg"></div><figcaption><b>CARTES HOLO</b><span>164 cartes à mériter.</span></figcaption></figure>
+    <figure style="--c:var(--cy)"><div class="ph"><img loading="lazy" alt="Écran d'accueil du jeu" src="assets/download/accueil.jpg"></div><figcaption><b>L'accueil</b><span>Ton profil, la carte du jour et ton deck.</span></figcaption></figure>
+    <figure style="--c:var(--pink)"><div class="ph"><img loading="lazy" alt="Les mini-jeux" src="assets/download/jeux.jpg"></div><figcaption><b>Les jeux</b><span>Dix mini-jeux de netrunner.</span></figcaption></figure>
+    <figure style="--c:var(--amber)"><div class="ph"><img loading="lazy" alt="Collection de cartes holo" src="assets/download/collection.jpg"></div><figcaption><b>Cartes holo</b><span>164 cartes à mériter, rangées en decks.</span></figcaption></figure>
+    <figure style="--c:var(--violet)"><div class="ph"><img loading="lazy" alt="Une carte holo en 3D" src="assets/download/carte3d.jpg"></div><figcaption><b>En 3D</b><span>Fais pivoter chaque carte du bout du doigt.</span></figcaption></figure>
+    <figure style="--c:var(--green)"><div class="ph"><img loading="lazy" alt="Le menu Plus" src="assets/download/plus.jpg"></div><figcaption><b>Tout le deck</b><span>Holophone, quêtes, cyberware, NEURA…</span></figcaption></figure>
+    <figure style="--c:#6ff3ff"><div class="ph"><img loading="lazy" alt="Les thèmes de couleur" src="assets/download/themes.jpg"></div><figcaption><b>Tes couleurs</b><span>27 palettes et un labo de thème.</span></figcaption></figure>
   </div>
 
   <div class="label">FONCTIONS</div>
   <div class="doors dlfeat">
-    <div class="door" style="--c:var(--cy)"><i></i><span class="dic">◉</span><b>UN VRAI LAUNCHER</b><span class="mono dim tiny">applis · widgets · recherche hors ligne</span></div>
-    <div class="door" style="--c:var(--info)"><i></i><span class="dic">✦</span><b>JEU EN TEMPS RÉEL</b><span class="mono dim tiny">ta vraie journée rapporte de l'XP</span></div>
-    <div class="door" style="--c:var(--pink)"><i></i><span class="dic">⌂</span><b>NEO-BXL</b><span class="mono dim tiny">lieux · rencontres · expéditions</span></div>
-    <div class="door" style="--c:#6ff3ff"><i></i><span class="dic">◈</span><b>NEURA</b><span class="mono dim tiny">ton IA de compagnie</span></div>
+    <div class="door" style="--c:var(--cy)"><i></i><span class="dic">✦</span><b>JEU EN TEMPS RÉEL</b><span class="dim tiny">ta vraie journée rapporte de l'XP</span></div>
+    <div class="door" style="--c:var(--pink)"><i></i><span class="dic">⌂</span><b>NEO-BXL</b><span class="dim tiny">lieux · rencontres · expéditions</span></div>
+    <div class="door" style="--c:var(--violet)"><i></i><span class="dic">◈</span><b>NEURA</b><span class="dim tiny">ton IA de compagnie</span></div>
+    <div class="door" style="--c:var(--amber)"><i></i><span class="dic">▦</span><b>UN VRAI LAUNCHER</b><span class="dim tiny">applis · widgets · recherche hors ligne</span></div>
   </div>
 
   <div class="label">INSTALLATION</div>
-  <div class="grid dlsteps">
-    <div class="panel"><span class="pic">01</span><h3>Télécharger</h3><p class="dim">Depuis ton téléphone Android, touche « Le jeu Cyberdeck » ou « Le launcher Cyberdeck » : le fichier APK se télécharge.</p></div>
-    <div class="panel" style="--accent:var(--amber)"><span class="pic" style="color:var(--amber)">02</span><h3>Autoriser</h3><p class="dim">Ouvre le fichier. Android te demande d'autoriser l'installation depuis ton navigateur : accepte.</p></div>
-    <div class="panel" style="--accent:var(--green)"><span class="pic" style="color:var(--green)">03</span><h3>Activer</h3><p class="dim">Le jeu s'ouvre comme n'importe quelle appli. Le launcher, lui, se choisit comme écran d'accueil quand Android te le propose.</p></div>
+  <div class="dlsteps">
+    <div class="panel step" style="--accent:var(--cy)"><span class="n">1</span><div><h3>Télécharger</h3><p class="dim">Depuis ton téléphone Android, touche « Télécharger le jeu » ou « Le launcher complet » : le fichier APK se télécharge.</p></div></div>
+    <div class="panel step" style="--accent:var(--amber)"><span class="n">2</span><div><h3>Autoriser</h3><p class="dim">Ouvre le fichier. Android te demande d'autoriser l'installation depuis ton navigateur : accepte.</p></div></div>
+    <div class="panel step" style="--accent:var(--green)"><span class="n">3</span><div><h3>Jouer</h3><p class="dim">Le jeu s'ouvre comme n'importe quelle appli. Le launcher, lui, se choisit comme écran d'accueil quand Android te le propose.</p></div></div>
   </div>
 
   <footer class="credits" id="credits">
