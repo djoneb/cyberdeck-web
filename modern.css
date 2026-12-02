@@ -6,13 +6,15 @@
   --r: 20px; --rs: 14px;
 }
 html, body { font-family: Inter, system-ui, sans-serif; font-size: 16px; }
-body {
+/* Fond : un calque fixe dessiné une seule fois (background-attachment: fixed redessine tout l'écran à chaque défilement
+   et fait saccader les appareils modestes). */
+html { background: #060a12; }
+body { background: none; background-attachment: scroll; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
   background:
     radial-gradient(70% 45% at 50% -5%, rgba(43, 240, 255, .16), transparent 70%),
     radial-gradient(50% 40% at 100% 40%, rgba(185, 140, 255, .08), transparent 70%),
-    linear-gradient(#0a1a22, #06111a 55%, #060a12);
-  background-attachment: fixed;
-}
+    linear-gradient(#0a1a22, #06111a 55%, #060a12); }
 h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
 .glitch { text-shadow: 0 0 18px rgba(43, 240, 255, .35); }
 
@@ -60,7 +62,7 @@ h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
 #toast { border-radius: 999px; background: #0c1e26; box-shadow: 0 0 22px rgba(43, 240, 255, .25); }
 
 /* Fenêtres, contacts, lieux, quêtes, marché */
-.overlay { background: rgba(4, 10, 16, .82); backdrop-filter: blur(6px); }
+.overlay { background: rgba(4, 10, 16, .93); }
 .overlay.game { background: radial-gradient(70% 40% at 50% 0, rgba(43, 240, 255, .12), transparent 70%), #06111a; }
 .overlay.game::after { display: none; }
 .x { border-radius: 50%; }
@@ -95,7 +97,7 @@ h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
 .ach .aic { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
   background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .ach.ok .aic { box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 50%, transparent); }
-.hostedby { background: rgba(6, 17, 26, .75); padding: 6px 12px; backdrop-filter: blur(6px); }
+.hostedby { background: rgba(6, 17, 26, .92); padding: 6px 12px; }
 .dlfeat .door b { font-size: 22px; }
 .crow .portrait, .crow .pwrap canvas, .crow .pwrap img { border-radius: 14px; }
 
