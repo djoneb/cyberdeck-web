@@ -21,7 +21,8 @@ export function checkCards(ctx) {
 export function cartes(view, ctx) {
   if (!H()) { view.innerHTML = '<p class="notice">La collection n\'a pas pu se charger. Recharge la page.</p>'; return; }
   checkCards(ctx);
-  H().gallery(view, { got: got(), fresh: lastFresh });
+  document.body.classList.add('hm-body'); // style arrondi des cartes (vue 3D, révélation), comme dans l'appli
+  H().gallery(view, { got: got(), fresh: lastFresh, modern: true, onClose: () => ctx.go('accueil') });
 }
 export const cardCount = () => got().size;
 export const cardTotal = () => H()?.CARDS.length || 0;
