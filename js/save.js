@@ -14,7 +14,15 @@ export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)
 export function importJson(text) {
   const o = JSON.parse(text);
   if (o.app !== 'cyberdeck-progress' || !o.files) throw new Error('Ce fichier n\'est pas une sauvegarde de progression Cyberdeck.');
-  save = o; persist(); return save;
+  save = o; keepStreak(); persist(); return save;
+}
+/** Restauration (réinstallation, changement d'appareil) : une sauvegarde de 7 jours maximum garde la série de jours. Même règle que l'appli. */
+function keepStreak() {
+  const b9 = save.files.cyberdeck_b9; const last = b9?.streak_last?.v; if (last == null || last < 0) return;
+  const d = new Date(), y = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) - 1, gap = y - last;
+  if (gap <= 0 || gap > 7) return;
+  const n = (b9.streak?.v || 0) + gap;
+  b9.streak = { t: 'i', v: n }; b9.streak_last = { t: 'l', v: y }; b9.best_streak = { t: 'i', v: Math.max(n, b9.best_streak?.v || 0) };
 }
 export function newGame(name) {
   save = { app: 'cyberdeck-progress', version: 2, date: new Date().toISOString().slice(0, 10), files: {} };
