@@ -13,8 +13,8 @@ html, body { overflow-x: clip; }
   background: rgba(43, 240, 255, .14); color: var(--cy); }
 .dlcta b { display: block; font: 700 16px Inter, sans-serif; }
 .dlcta small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; }
-.dlcta.main { background: linear-gradient(135deg, #1d7d97, #145a70); color: var(--tx); border-color: rgba(43, 240, 255, .45); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
-.dlcta.main:hover { background: linear-gradient(135deg, #2490ad, #186a83); }
+.dlcta.main { background: linear-gradient(135deg, #1b4f63, #0b1f2b); color: var(--tx); border-color: rgba(43, 240, 255, .55); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.dlcta.main:hover { background: linear-gradient(135deg, #215d74, #0e2735); }
 .dlcta.main i { background: rgba(234, 246, 255, .12); color: var(--tx); }
 .dlcta.main small { color: rgba(234, 246, 255, .72); }
 
