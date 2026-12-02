@@ -1,0 +1,100 @@
+/* ═══ Nouvelle interface : mêmes couleurs et coins arrondis que l'appli (bleu nuit, lueur cyan, panneaux en verre) */
+:root {
+  --cy: #2bf0ff; --primary: #2bf0ff; --dim: #8fb5c0; --tx: #eaf6ff;
+  --line: rgba(143, 181, 192, .16); --panel: linear-gradient(#0c1e26, #08131a);
+  --glass: linear-gradient(#0c1e26, #08131a); --tile: linear-gradient(135deg, #17404f, #0e2a38);
+  --r: 20px; --rs: 14px;
+}
+html, body { font-family: Inter, system-ui, sans-serif; font-size: 16px; }
+body {
+  background:
+    radial-gradient(70% 45% at 50% -5%, rgba(43, 240, 255, .16), transparent 70%),
+    radial-gradient(50% 40% at 100% 40%, rgba(185, 140, 255, .08), transparent 70%),
+    linear-gradient(#0a1a22, #06111a 55%, #060a12);
+  background-attachment: fixed;
+}
+h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
+.glitch { text-shadow: 0 0 18px rgba(43, 240, 255, .35); }
+
+/* Les biseaux deviennent des coins arrondis */
+.btn, #nav button, .panel, .door, .tile, .pads button, .crow, .map, .place, .encounter, .exppanel, .convo, .chromebox,
+.item, .qcard, .nstrip, .credbox, .ph { clip-path: none !important; }
+.panel, .credbox { background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); }
+.panel::before, .credbox::before { top: 18px; bottom: 18px; width: 3px; border-radius: 2px; box-shadow: 0 0 10px var(--accent, var(--cy)); }
+
+/* En-tête et onglets en pilules */
+.top { border-bottom: 0; padding: 6px 0 14px; }
+.brand b::before { content: ""; display: inline-block; width: 36px; height: 36px; margin-right: 12px; vertical-align: -10px; border-radius: 50%;
+  background: url(assets/logo.svg) center / cover; box-shadow: 0 0 0 1px rgba(43, 240, 255, .35), 0 0 10px rgba(43, 240, 255, .2); }
+.brand span { border-left: 0; padding: 3px 10px; border-radius: 999px; background: rgba(43, 240, 255, .08); }
+#nav { background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 999px; padding: 5px; flex: 0 1 auto; margin: 0 auto; }
+#nav button { border: 0; border-radius: 999px; font: 600 14px Inter, sans-serif; letter-spacing: .01em; color: var(--dim); padding: 8px 13px; }
+#nav button:hover { color: var(--tx); background: rgba(255, 255, 255, .05); }
+#nav button.on { background: var(--cy); color: #05080c; box-shadow: 0 0 14px rgba(43, 240, 255, .5); }
+.btn { border-radius: 999px; font: 600 14px Inter, sans-serif; letter-spacing: .02em; border-color: rgba(43, 240, 255, .3); background: rgba(43, 240, 255, .06); }
+.btn:hover { background: rgba(43, 240, 255, .14); }
+.btn.main { background: linear-gradient(135deg, #1b4f63, #0b1f2b); color: var(--tx); border-color: rgba(43, 240, 255, .55); box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+.btn.main:hover { background: linear-gradient(135deg, #215d74, #0e2735); }
+.dlbtn { box-shadow: none; }
+
+/* Titres de section */
+.label { font-size: 12px; letter-spacing: .18em; }
+.label::after { background: linear-gradient(90deg, rgba(43, 240, 255, .5), transparent); }
+
+/* Tuiles du deck : dégradé bleuté teinté de leur couleur, barre lumineuse */
+.door, .tile { border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--c, var(--cy)) 32%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--cy)) 14%, #17404f), #0e2a38); overflow: hidden; }
+.door:hover, .tile:hover { background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--cy)) 24%, #17404f), #0e2a38); }
+.door > i { top: 18px; bottom: 18px; border-radius: 2px; box-shadow: 0 0 10px var(--c); }
+.door .dic, .tile .tic { width: 40px; height: 40px; border-radius: 13px; justify-content: center; font-size: 21px;
+  background: color-mix(in srgb, var(--c, var(--cy)) 18%, transparent); margin-bottom: 6px; }
+.door em { border-radius: 999px; }
+
+/* Puces, barres, pastilles */
+.chip { border-radius: 999px; background: rgba(255, 255, 255, .05); padding: 4px 12px; }
+.bar, .pbar, .affbar, .psybar, .tbar, .zcard i { border-radius: 999px; overflow: hidden; }
+.bar > i, .psybar i, .zcard i u { border-radius: 999px; }
+.ring img { clip-path: none; border-radius: 50%; }
+.ring .lvl { border-radius: 999px; font-family: Inter, sans-serif; font-weight: 700; }
+.ring .pct { border-radius: 999px; }
+#toast { border-radius: 999px; background: #0c1e26; box-shadow: 0 0 22px rgba(43, 240, 255, .25); }
+
+/* Fenêtres, contacts, lieux, quêtes, marché */
+.overlay { background: rgba(4, 10, 16, .82); backdrop-filter: blur(6px); }
+.overlay.game { background: radial-gradient(70% 40% at 50% 0, rgba(43, 240, 255, .12), transparent 70%), #06111a; }
+.overlay.game::after { display: none; }
+.x { border-radius: 50%; }
+.crow, .item, .qcard, .chromebox, .exppanel, .convo, .encounter, .nstrip, .dsec, .logday, .zlock, .reps .repd, .zcard, .pinfo, .expev, .offer, .slot, .chrome, .result
+  { border-radius: var(--rs); }
+.encounter, .exppanel, .chromebox, .qcard { background: var(--glass); }
+.place { border-radius: var(--rs); overflow: hidden; }
+.map, .zmap { border-radius: var(--r); overflow: hidden; }
+.contact .em { border-radius: 50%; }
+.bubble { border-radius: 16px; } .bubble.me { border-radius: 16px 16px 4px 16px; }
+.choice, .echoice, .expev button, .tabs button, .linkbtn { border-radius: 999px; }
+.tabs { gap: 6px; } .tabs button.on { box-shadow: 0 0 12px rgba(43, 240, 255, .4); }
+.pads button, .matrix button, .keys button, .reflex button, .hgrid button, .words button { border-radius: 12px; }
+.slot, .chrome { overflow: hidden; }
+
+/* Crédits */
+.credbox { border-color: rgba(43, 240, 255, .25); }
+.hostedby { border-radius: 999px; }
+
+/* Holophone : verre bleuté comme dans l'appli */
+.holo { background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); }
+.redline { height: 1px; background: linear-gradient(90deg, rgba(43, 240, 255, .5), transparent); }
+.crow { background: linear-gradient(135deg, #12303c, #0b1e27); border-color: rgba(143, 181, 192, .18); }
+.crow:hover, .crow.hi { background: linear-gradient(135deg, #17404f, #0e2a38); border-color: rgba(43, 240, 255, .55); }
+.ctile i { border-radius: 50%; }
+
+/* Quêtes, histoire, succès, marché, cyberware */
+.chapter, .ach, .item, .slot { border-radius: var(--rs); }
+.chapter, .ach { background: var(--glass); }
+.item { background: linear-gradient(135deg, #12303c, #0b1e27); }
+.check { border-radius: 8px; }
+.ach .aic { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.ach.ok .aic { box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 50%, transparent); }
+.hostedby { background: rgba(6, 17, 26, .75); padding: 6px 12px; backdrop-filter: blur(6px); }
+.dlfeat .door b { font-size: 22px; }
+.crow .portrait, .crow .pwrap canvas, .crow .pwrap img { border-radius: 14px; }
