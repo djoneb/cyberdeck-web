@@ -130,3 +130,62 @@
 .hc-icard { filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .7)); }
 .hc-ihint { font: 12px var(--hc-mono); color: var(--hc-dim); letter-spacing: .1em; text-align: center; }
 .hc-ibar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+/* ── Galerie modernisée (appli « jeu », bêta) */
+.hm { --cy: #2BF0FF; --dimb: #8FB5C0; --ln: rgba(143, 181, 192, .16); font-family: "Rajdhani", sans-serif; }
+body.hm-body { background: radial-gradient(90% 40% at 50% 0%, rgba(43, 240, 255, .14), transparent 70%), linear-gradient(#0A1A22, #06111A 55%, #060A12) fixed !important; padding: 8px 14px 40px !important; }
+.hm button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.hm-top { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.hm-bk, .hm-info { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .06) !important; font-size: 22px !important; flex: none; }
+.hm-info { margin-left: auto; border: 1px solid var(--ln) !important; color: var(--cy) !important; font: 700 16px Inter, sans-serif !important; }
+.hm-tt b { display: block; font: 700 23px "Rajdhani"; letter-spacing: .06em; line-height: 1.05; } .hm-tt span { font-size: 13px; color: var(--dimb); }
+.hm-lead { margin-top: 10px; padding: 11px 13px; border-radius: 16px; background: rgba(43, 240, 255, .06); border: 1px solid rgba(43, 240, 255, .25); font-size: 14px; line-height: 1.35; color: #cfe; }
+.hm-prog { display: flex; gap: 14px; align-items: center; padding: 14px; margin-top: 12px; border-radius: 20px; background: linear-gradient(#0C1E26, #08131A); border: 1px solid var(--ln); }
+.hm-ring { width: 88px; height: 88px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--cy) 0 var(--p), rgba(255, 255, 255, .08) 0); box-shadow: 0 0 22px rgba(43, 240, 255, .25); }
+.hm-ring > div { width: 74px; height: 74px; border-radius: 50%; background: #08131A; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hm-ring b { font: 700 26px "Rajdhani"; color: var(--cy); line-height: 1; } .hm-ring span { font-size: 11px; color: var(--dimb); }
+.hm-rars { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.hm-rr { display: flex; align-items: center; gap: 7px; font: 10px "Share Tech Mono", monospace; letter-spacing: .04em; color: var(--dimb); }
+.hm-rr span { width: 70px; color: var(--k); white-space: nowrap; overflow: hidden; } .hm-rr em { font-style: normal; width: 36px; text-align: right; }
+.hm-rr i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; } .hm-rr i u { display: block; height: 100%; border-radius: 3px; background: var(--k); box-shadow: 0 0 8px var(--k); }
+.hm-seg { display: flex; background: rgba(255, 255, 255, .05); border-radius: 999px; padding: 4px; margin-top: 12px; }
+.hm-seg button { flex: 1; text-align: center; padding: 9px 0 !important; border-radius: 999px; font: 700 14px Inter, sans-serif !important; color: var(--dimb) !important; transition: background .25s; }
+.hm-seg button.on { background: var(--cy); color: #05080C !important; box-shadow: 0 0 14px rgba(43, 240, 255, .5); }
+.hm-sect { display: flex; align-items: center; gap: 8px; margin: 16px 2px 9px; font: 12px "Share Tech Mono", monospace; letter-spacing: .14em; color: var(--dimb); text-transform: uppercase; }
+.hm-sect::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(43, 240, 255, .5), transparent); }
+.hm-chips { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; } .hm-chips::-webkit-scrollbar { display: none; }
+.hm-chips button { flex: none; padding: 7px 13px !important; border-radius: 999px; border: 1px solid var(--ln) !important; font: 600 13px Inter, sans-serif !important; color: var(--dimb) !important; white-space: nowrap; }
+.hm-chips button.on { border-color: var(--cy) !important; color: var(--cy) !important; background: rgba(43, 240, 255, .1); }
+.hm-decks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.hm-deck { position: relative; overflow: hidden; padding: 10px 10px 12px 13px; border-radius: 20px; background: linear-gradient(#0C1E26, #08131A); border: 1px solid var(--ln); display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.hm-deck::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 2px; background: var(--k); box-shadow: 0 0 10px var(--k); }
+.hm-deck b { font: 700 16px "Rajdhani"; letter-spacing: .04em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-deck > span { font-size: 12px; color: var(--dimb); }
+.hm-deck > i, .hm-fm em { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .08); margin-top: 3px; }
+.hm-deck > i u, .hm-fm em u { display: block; height: 100%; border-radius: 2px; background: var(--k); box-shadow: 0 0 6px var(--k); }
+.hm-empty { opacity: .45; cursor: default; }
+.hm-pk { position: relative; height: 124px; }
+.hm-pc { position: absolute; left: 50%; top: 6px; width: 260px; height: 384px; transform-origin: 0 0; pointer-events: none;
+  transform: translateX(calc(-39px + var(--i) * 26px)) rotate(calc(var(--i) * 7deg)) scale(.3); }
+.hm-pc .hc-card { width: 260px; } .hm-pc .hc-face { box-shadow: 0 10px 26px rgba(0, 0, 0, .7); }
+.hm-pq { width: 78px; height: 115px; margin: 6px auto 0; border-radius: 10px; display: grid; place-items: center; border: 1px dashed color-mix(in srgb, var(--k) 50%, transparent); font: 700 34px "Rajdhani"; color: var(--k); }
+.hm-fams { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; scrollbar-width: none; padding-bottom: 2px; } .hm-fams::-webkit-scrollbar { display: none; }
+.hm-fm { flex: none; width: 112px; text-align: left !important; padding: 9px 10px !important; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--k) 35%, transparent) !important; background: linear-gradient(color-mix(in srgb, var(--k) 12%, #0C1E26), #08131A) !important; }
+.hm-fm.on { border-color: var(--k) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--k) 40%, transparent); }
+.hm-fm i { display: block; font: 10px "Share Tech Mono", monospace; letter-spacing: .12em; color: var(--k); font-style: normal; }
+.hm-fm b { font: 700 21px "Rajdhani"; color: #e8f4f8; } .hm-fm b small { font-size: 12px; color: var(--dimb); }
+.hm-ftxt { margin-top: 8px; font-size: 13.5px; color: #cfe; padding-left: 10px; border-left: 2px solid var(--k); }
+.hm-tg { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font: 13px Inter, sans-serif; color: var(--dimb); cursor: pointer; }
+.hm-tg input { display: none; } .hm-tg i { width: 40px; height: 23px; border-radius: 12px; background: rgba(255, 255, 255, .12); position: relative; transition: background .2s; }
+.hm-tg i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: #cfe; transition: left .2s; }
+.hm-tg input:checked + i { background: var(--cy); box-shadow: 0 0 10px rgba(43, 240, 255, .5); } .hm-tg input:checked + i::after { left: 20px; background: #05080C; }
+.hm-g2, .hm-g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .hm-g3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hm-cell { aspect-ratio: 5 / 7.4; min-width: 0; overflow: visible; cursor: pointer; } .hm-z { width: 260px; } .hm-z .hc-card { width: 260px; }
+.hm-hero { position: relative; margin: -8px -14px 0; height: 190px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--k) 30%, #0A1A22), #06111A); }
+.hm-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hm-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, #0A1A22); }
+.hm-hero .hm-bk { position: absolute; top: 14px; left: 14px; z-index: 2; background: rgba(0, 0, 0, .45) !important; }
+.hm-htx { position: absolute; left: 16px; bottom: 12px; right: 90px; z-index: 2; }
+.hm-htx b { display: block; font: 700 30px "Rajdhani"; letter-spacing: .04em; line-height: 1; } .hm-htx span { font-size: 13px; color: #cfe; }
+.hm-hpc { position: absolute; right: 16px; bottom: 14px; z-index: 2; font: 700 28px "Rajdhani"; color: var(--k); text-shadow: 0 0 12px var(--k); } .hm-hpc small { font-size: 14px; color: var(--dimb); text-shadow: none; }
+.hm-none { color: var(--dimb); font-size: 14px; margin-top: 16px; }

@@ -244,6 +244,7 @@ function wireCards(root) {
 // ═══════════════════════ Galerie
 /** Affiche la collection. opts : { got: Set, fresh: Set } */
 function gallery(root, opts) {
+  if (opts.modern) return galleryModern(root, opts);
   const got = opts.got, fresh = opts.fresh || new Set();
   let filter = 'all';
   const famCount = {}, famGot = {};
@@ -310,6 +311,79 @@ function gallery(root, opts) {
     root.querySelectorAll('.hc-modes button').forEach(x => x.setAttribute('aria-pressed', x === b));
     const decks = b.dataset.m === 'decks'; decksBox.hidden = !decks; collBox.hidden = decks; });
   drawDecks();
+  draw();
+}
+// ═══════════════════════ Galerie modernisée (appli « jeu », version bêta)
+const HM_COLS = ['#ff4fd8', '#ffb547', '#ffd27a', '#5ce1e6', '#b98cff', '#e8505b', '#7cf29a', '#8fb7ff', '#ff8a5c', '#6ff3f0', '#f4fbff', '#c7a6ff'];
+/** Ajuste la taille des cartes (dessinées pour 260 px) à leur case. */
+function hmFit(root) { root.querySelectorAll('.hm-cell').forEach((cell) => { const w = cell.clientWidth; if (w) cell.firstElementChild.style.zoom = w / 260; }); }
+function hmCell(c, owned, fresh) { return `<div class="hm-cell" data-id="${c.id}" data-own="${owned ? 1 : 0}"><div class="hm-z">${cardHtml(c, owned, fresh)}</div></div>`; }
+function galleryModern(root, opts) {
+  const got = opts.got, fresh = opts.fresh || new Set();
+  root.classList.add('hc', 'hm');
+  const total = CARDS.filter(c => got.has(c.id)).length;
+  const famCount = {}, famGot = {};
+  CARDS.forEach(c => { famCount[c.fam] = (famCount[c.fam] || 0) + 1; if (got.has(c.id)) famGot[c.fam] = (famGot[c.fam] || 0) + 1; });
+  let mode = 'decks', sort = 'perso', openDeck = null, fam = null, onlyOwn = false, deckFam = null, info = false;
+  const contactCol = {}; Object.keys(DATA.c).forEach((k, i) => { contactCol[k] = HM_COLS[i % HM_COLS.length]; });
+  const keyOf = (c) => { const r = deckKey(c, sort); if (sort === 'perso' && c.contact && contactCol[c.contact]) r[2] = contactCol[c.contact]; return r; };
+  const rarRows = () => RANK.filter(k => !['bronze', 'silver', 'gold'].includes(k)).map((k) => {
+    const all = CARDS.filter(c => c.rar === k); if (!all.length) return '';
+    const g = all.filter(c => got.has(c.id)).length;
+    return `<div class="hm-rr" style="--k:${RAR[k].hex}"><span>${RAR[k].name}</span><i><u style="width:${g / all.length * 100}%"></u></i><em>${g}/${all.length}</em></div>`; }).join('');
+  const top = (sub) => `<div class="hm-top"><button type="button" class="hm-bk" data-a="close" aria-label="Fermer">‹</button>
+      <div class="hm-tt"><b>CARTES HOLO</b><span>${sub}</span></div><button type="button" class="hm-info" data-a="info" aria-label="Aide">?</button></div>
+    ${info ? `<div class="hm-lead">Toutes les cartes restent cachées derrière un « ? » jusqu'à leur obtention. Touche une carte verrouillée pour voir comment l'obtenir (les secrètes ne disent rien). Touche une carte obtenue pour la sortir et la faire pivoter dans tous les sens.</div>` : ''}`;
+  const seg = () => `<div class="hm-seg"><button type="button" data-m="decks" class="${mode === 'decks' ? 'on' : ''}">◫ Mes decks</button><button type="button" data-m="coll" class="${mode === 'coll' ? 'on' : ''}">▦ Collection complète</button></div>`;
+  const groups = () => { const m = new Map(); CARDS.forEach((c) => { const [k, name, hex] = keyOf(c); if (!m.has(k)) m.set(k, { k, name, hex, all: [], own: [] }); const g = m.get(k); g.all.push(c); if (got.has(c.id)) g.own.push(c); }); return m; };
+  const draw = () => {
+    let h = '';
+    if (mode === 'decks' && openDeck) {
+      const g = groups().get(openDeck); if (!g) { openDeck = null; return draw(); }
+      const best = [...g.own].sort((x, y) => RANK.indexOf(y.rar) - RANK.indexOf(x.rar))[0];
+      const img = best ? `<img src="${(window.HC_IMG || 'cards/')}${best.id}.webp" alt="" onerror="this.remove()">` : '';
+      const fams = Object.keys(FAMILIES).filter(f => g.all.some(c => c.fam === f));
+      h += `<div class="hm-hero" style="--k:${g.hex}">${img}<button type="button" class="hm-bk" data-a="back" aria-label="Tous les decks">‹</button>
+        <div class="hm-htx"><b>${esc(g.name.toUpperCase())}</b><span>${g.own.length === g.all.length ? 'Deck complet' : 'Touche une carte pour la sortir'}</span></div><div class="hm-hpc">${g.own.length}<small> / ${g.all.length}</small></div></div>`;
+      if (fams.length > 1) h += `<div class="hm-chips">${[[null, 'Toutes'], ...fams.map(f => [f, FAMILIES[f].name.charAt(0) + FAMILIES[f].name.slice(1).toLowerCase()])].map(([k, l]) => `<button type="button" data-df="${k || ''}" class="${deckFam === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      fams.filter(f => !deckFam || f === deckFam).forEach((f) => { const list = g.all.filter(c => c.fam === f); const n = list.filter(c => got.has(c.id)).length;
+        h += `<div class="hm-sect">${FAMILIES[f].name} · ${n} / ${list.length}</div><div class="hm-g3">${list.map(c => hmCell(c, got.has(c.id), fresh.has(c.id))).join('')}</div>`; });
+    } else if (mode === 'decks') {
+      h += top('Collection NEO-BXL · 2089');
+      h += `<div class="hm-prog"><div class="hm-ring" style="--p:${total / CARDS.length * 100}%"><div><b>${total}</b><span>/ ${CARDS.length}</span></div></div><div class="hm-rars">${rarRows()}</div></div>`;
+      h += seg() + `<div class="hm-sect">RANGER PAR</div><div class="hm-chips">${[['perso', 'Personnage'], ['fam', 'Famille'], ['rar', 'Rareté']].map(([k, l]) => `<button type="button" data-s="${k}" class="${sort === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      h += `<div class="hm-decks">${[...groups().values()].map((g) => { const tp = [...g.own].sort((x, y) => RANK.indexOf(y.rar) - RANK.indexOf(x.rar)).slice(0, 3).reverse();
+        return `<div role="button" tabindex="0" class="hm-deck ${g.own.length ? '' : 'hm-empty'}" data-deck="${g.k}" style="--k:${g.hex}">
+          <div class="hm-pk">${tp.map((c, i) => `<div class="hm-pc" style="--i:${i - (tp.length - 1) / 2}">${cardHtml(c, true, false)}</div>`).join('') || '<div class="hm-pq">?</div>'}</div>
+          <b>${esc(g.name.toUpperCase())}</b><span>${g.own.length} / ${g.all.length} cartes</span><i><u style="width:${g.own.length / g.all.length * 100}%"></u></i></div>`; }).join('')}</div>`;
+    } else {
+      h += top(`${total} / ${CARDS.length} cartes`) + seg();
+      h += `<div class="hm-fams">${Object.entries(FAMILIES).map(([k, f]) => `<button type="button" class="hm-fm ${fam === k ? 'on' : ''}" data-fam="${k}" style="--k:${f.hex}"><i>${f.name}</i><b>${famGot[k] || 0}<small> / ${famCount[k]}</small></b><em><u style="width:${(famGot[k] || 0) / famCount[k] * 100}%"></u></em></button>`).join('')}</div>`;
+      if (fam) h += `<div class="hm-ftxt" style="--k:${FAMILIES[fam].hex}">${esc(FAMILIES[fam].txt)}</div>`;
+      h += `<label class="hm-tg"><span>Seulement les cartes obtenues</span><input type="checkbox" data-a="own" ${onlyOwn ? 'checked' : ''}><i></i></label>`;
+      let any = false;
+      Object.keys(FAMILIES).filter(f => !fam || f === fam).forEach((f) => { const list = CARDS.filter(c => c.fam === f && (!onlyOwn || got.has(c.id))); if (!list.length) return; any = true;
+        h += `<div class="hm-sect">${FAMILIES[f].name} · ${famGot[f] || 0} / ${famCount[f]}</div><div class="hm-g2">${list.map(c => hmCell(c, got.has(c.id), fresh.has(c.id))).join('')}</div>`; });
+      if (!any) h += '<p class="hm-none">Aucune carte obtenue ici pour l\'instant.</p>';
+    }
+    root.innerHTML = h;
+    paintCanvases(root); hmFit(root);
+  };
+  root.onclick = (ev) => {
+    const t = ev.target;
+    const a = t.closest('[data-a]')?.dataset.a;
+    if (a === 'close') { opts.onClose ? opts.onClose() : (window.CD && CD.close()); return; }
+    if (a === 'info') { info = !info; draw(); return; }
+    if (a === 'back') { openDeck = null; deckFam = null; draw(); window.scrollTo(0, 0); return; }
+    if (a === 'own') { onlyOwn = t.checked; draw(); return; }
+    const m = t.closest('[data-m]'); if (m) { mode = m.dataset.m; openDeck = null; draw(); return; }
+    const s = t.closest('[data-s]'); if (s) { sort = s.dataset.s; draw(); return; }
+    const df = t.closest('[data-df]'); if (df) { deckFam = df.dataset.df || null; draw(); return; }
+    const fm = t.closest('[data-fam]'); if (fm) { fam = fam === fm.dataset.fam ? null : fm.dataset.fam; draw(); return; }
+    const d = t.closest('[data-deck]'); if (d) { if (d.classList.contains('hm-empty')) return; openDeck = d.dataset.deck; deckFam = null; draw(); window.scrollTo(0, 0); return; }
+    const cell = t.closest('.hm-cell'); if (cell) { if (cell.dataset.own === '1') inspect(BY_ID[cell.dataset.id]); else cell.querySelector('.hc-card')?.classList.toggle('hc-flip'); }
+  };
+  window.addEventListener('resize', () => hmFit(root));
   draw();
 }
 const RANK = ['common', 'bronze', 'rare', 'silver', 'epic', 'gold', 'leg', 'ghost', 'myth', 'secret'];
