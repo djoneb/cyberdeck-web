@@ -98,3 +98,7 @@ h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
 .hostedby { background: rgba(6, 17, 26, .75); padding: 6px 12px; backdrop-filter: blur(6px); }
 .dlfeat .door b { font-size: 22px; }
 .crow .portrait, .crow .pwrap canvas, .crow .pwrap img { border-radius: 14px; }
+
+/* Icônes dessinées (les symboles Unicode rares manquent sur certains téléphones) */
+.ico { width: 1em; height: 1em; vertical-align: -0.14em; flex: none; }
+.dlcta i .ico, .feat i .ico { width: 20px; height: 20px; vertical-align: middle; }

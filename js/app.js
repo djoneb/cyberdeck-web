@@ -101,7 +101,7 @@ function profil() {
     ${door('cyber', '⬡', 'CYBERWARE', `implants ${So.equipped().length}/${So.slots()} · marché`, '#b98cff')}
     ${door('marche', '€$', 'MARCHÉ NOIR', `${S.eddies()} €$ · apparences · fonctions`, 'var(--amber)')}
     ${door('sauvegarde', '⇅', 'SAUVEGARDE', 'synchro avec le téléphone', 'var(--amber)')}
-    ${door('ville', '⌂', 'LA VILLE', 'lieux · rencontres · expéditions', 'var(--hcyan)', Wd.active().filter(a => Date.now() >= a.end).length, true)}
+    ${door('ville', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>', 'LA VILLE', 'lieux · rencontres · expéditions', 'var(--hcyan)', Wd.active().filter(a => Date.now() >= a.end).length, true)}
   </div>
   <p class="notice" style="margin-top:22px">Les gigs liés au téléphone (applis, radar, focus) restent à faire sur le launcher.</p>`;
   view.querySelectorAll('[data-go]').forEach(d => d.onclick = () => go(d.dataset.go));
@@ -160,7 +160,7 @@ function sauvegarde() {
       <button class="btn main" id="qrout" ${Sync.available() && S.hasSave() ? '' : 'disabled'}>QR code d'envoi</button></div>
   </div>${window.isSecureContext ? '' : '<p class="notice" style="margin-top:12px">Le transfert par QR code a besoin d\'une connexion sécurisée : ouvre le site en https:// (le navigateur bloque le chiffrement en http).</p>'}<div id="qrzone"></div>
   <div class="label">FICHIER</div><div class="grid">
-    <div class="panel"><span class="pic">⭳</span><h3>Renvoyer au téléphone</h3><p class="dim">Télécharge ta progression, puis dans le launcher : Paramètres → Sauvegarde → Restaurer une progression.</p>
+    <div class="panel"><span class="pic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Renvoyer au téléphone</h3><p class="dim">Télécharge ta progression, puis dans le launcher : Paramètres → Sauvegarde → Restaurer une progression.</p>
       <button class="btn main" id="exp" ${S.hasSave() ? '' : 'disabled'}>Télécharger la sauvegarde</button></div>
     <div class="panel" style="--accent:var(--amber)"><span class="pic" style="color:var(--amber)">⭱</span><h3>Importer une sauvegarde</h3><p class="dim">Remplace la partie de ce navigateur.</p>
       <button class="btn" id="imp">Choisir un fichier</button></div>
