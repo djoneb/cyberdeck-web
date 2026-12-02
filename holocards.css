@@ -189,3 +189,17 @@ body.hm-body { background: radial-gradient(90% 40% at 50% 0%, rgba(43, 240, 255,
 .hm-htx b { display: block; font: 700 30px "Rajdhani"; letter-spacing: .04em; line-height: 1; } .hm-htx span { font-size: 13px; color: #cfe; }
 .hm-hpc { position: absolute; right: 16px; bottom: 14px; z-index: 2; font: 700 28px "Rajdhani"; color: var(--k); text-shadow: 0 0 12px var(--k); } .hm-hpc small { font-size: 14px; color: var(--dimb); text-shadow: none; }
 .hm-none { color: var(--dimb); font-size: 14px; margin-top: 16px; }
+/* Appli « jeu » (bêta) : coins arrondis partout, comme le reste de l'interface */
+.hm-body .hc-face { clip-path: none; border-radius: 18px; }
+.hm-body .hc-art { border-radius: 12px; overflow: hidden; }
+.hm-body .hc-cat { border-radius: 999px; padding: 2px 9px; border-color: color-mix(in srgb, currentColor 45%, transparent); background: color-mix(in srgb, currentColor 10%, transparent); }
+.hm-body .hc-place { border-radius: 999px; padding: 3px 9px; }
+.hm-body .hc-min { background: rgba(4, 8, 12, .7); border-radius: 999px; padding: 2px 8px; }
+.hm-body .hc-who canvas { border-radius: 10px; }
+.hm-body .hc-btn, .hm-body .hc-filters button { clip-path: none; border-radius: 999px; padding: 10px 20px; font: 700 15px Inter, sans-serif; letter-spacing: .02em; }
+.hm-body .hc-btn { background: rgba(255, 255, 255, .07); color: #e8f4f8; border: 1px solid rgba(143, 181, 192, .25); }
+.hm-body .hc-ibar .hc-btn[data-a="close"], .hm-body .hc-rv .hc-btn { background: #2BF0FF; color: #05080C; border-color: transparent; box-shadow: 0 0 16px rgba(43, 240, 255, .45); }
+.hm-body .hc-ibar { gap: 10px; }
+.hm-body .hc-ihint { letter-spacing: .04em; font-family: Inter, sans-serif; font-size: 12.5px; }
+.hm-body .hc-insp { background: radial-gradient(ellipse at 50% 45%, rgba(43, 240, 255, .14), rgba(6, 12, 18, .97) 65%); }
+.hm-body .hc-scq, .hm-body .hc-lg { clip-path: none; border-radius: 16px; }
