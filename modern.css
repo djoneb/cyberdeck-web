@@ -102,3 +102,6 @@ h1, h2, h3, b, strong, .door b, .tile b { font-family: Rajdhani, sans-serif; }
 /* Icônes dessinées (les symboles Unicode rares manquent sur certains téléphones) */
 .ico { width: 1em; height: 1em; vertical-align: -0.14em; flex: none; }
 .dlcta i .ico, .feat i .ico { width: 20px; height: 20px; vertical-align: middle; }
+
+/* Réponses aux contacts : bulles arrondies légèrement teintées, comme dans l'appli */
+.choice { border-radius: 18px; background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
