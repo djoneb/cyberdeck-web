@@ -2,6 +2,10 @@
 html, body { overflow-x: clip; }
 .dlhero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: center; padding: 26px 0 6px; }
 .dlkick { color: var(--cy); font-size: 12px; }
+/* En-tête : logo à gauche, « Version web » à droite, bien séparés du titre */
+.top { flex-wrap: nowrap; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.top .brand { flex: 1; min-width: 0; }
+.top .dlbtn { margin-left: auto; white-space: nowrap; }
 .dltitle { font: 700 clamp(40px, 5.6vw, 72px) / .98 Rajdhani, sans-serif; letter-spacing: .02em; margin-top: 8px; }
 .dltitle em { font-style: normal; color: var(--cy); text-shadow: 0 0 22px rgba(43, 240, 255, .55); }
 .dllead { font-size: 17px; line-height: 1.5; color: #cfe0e6; max-width: 520px; margin: 12px 0 0; }
@@ -49,7 +53,8 @@ html, body { overflow-x: clip; }
 /* Installation en une ligne */
 .dlsteps { display: flex; gap: 10px; margin-top: 22px; }
 .dlsteps .step { flex: 1; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); font-size: 14px; color: #cfe0e6; }
-.dlsteps .n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 15px Rajdhani, sans-serif; color: #05080c; background: var(--accent); }
+.dlsteps .n { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font: 700 16px Rajdhani, sans-serif; color: var(--accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, #17404f), #0e2a38); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .dlsteps b { font: 700 15px Inter, sans-serif; color: var(--tx); }
 .credits { margin-top: 26px; }
 .dlfoot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -57,6 +62,8 @@ html, body { overflow-x: clip; }
 
 @media (max-width: 900px) {
   .dlhero { grid-template-columns: 1fr; padding-top: 14px; gap: 0; }
+  .top #savestate { display: none; }
+  .top { margin-bottom: 8px; }
   .dlstage { height: 400px; }
   .dlstage .ph { width: 168px; }
   .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
