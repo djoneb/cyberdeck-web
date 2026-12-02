@@ -35,6 +35,12 @@ export function cyberware(view, ctx) {
   paint();
 }
 
+// Vignettes dessinées des articles Identité (même dessin que l'appli)
+const ID_ICONS = {
+  id_name: ['#123a4a', '<svg viewBox="0 0 64 56" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="36" height="48" rx="5" fill="#0e2733" stroke="#2bf0ff" stroke-width="2"/><rect x="18" y="8" width="28" height="40" rx="3" stroke="#2bf0ff" stroke-opacity=".35"/><circle cx="32" cy="22" r="8" stroke="#ffb84d" stroke-width="1.8"/><ellipse cx="32" cy="22" rx="3.4" ry="8" stroke="#ffb84d" stroke-width="1.3"/><path d="M24 22h16" stroke="#ffb84d" stroke-width="1.3"/><path d="M24 37h16M26 42h12" stroke="#2bf0ff" stroke-width="1.8"/><g transform="rotate(-18 48 40)"><rect x="38" y="35" width="21" height="10" rx="2.5" fill="#0a0e16" stroke="#ff3b6b" stroke-width="1.6"/><path d="M42 40h13" stroke="#ff3b6b" stroke-width="1.6" stroke-dasharray="2.2 1.8"/></g></svg>'],
+  id_gender: ['#3a1a5a', '<svg viewBox="0 0 64 60" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"><circle cx="32" cy="32" r="11" stroke="#e8f0f4"/><path d="M40 24l10-10M42 14h8v8" stroke="#2bf0ff"/><path d="M32 43v12M26 50h12" stroke="#ff5fa8"/><path d="M24 24l-9-9" stroke="#ffb84d"/><rect x="9" y="9" width="8" height="8" rx="1.5" stroke="#ffb84d" transform="rotate(45 13 13)"/><circle cx="32" cy="32" r="3" fill="#e8f0f4" stroke="none"/></svg>'],
+};
+
 export function market(view, ctx) {
   const paint = () => {
     let webTheme = null; try { webTheme = localStorage.getItem(WEB_THEME_KEY); } catch { /* indisponible */ }
@@ -53,7 +59,8 @@ export function market(view, ctx) {
           else if (owned) act = `<button class="btn ${on ? 'main' : ''}" data-eq="${item.id}">${on ? 'ÉQUIPÉ' : 'ÉQUIPER'}</button>`;
           else act = `<button class="btn ${S.eddies() >= item.price ? 'main' : ''}" data-buy="${item.id}">${item.price} €$</button>`;
           const pal = PALETTES[item.id];
-          return `<div class="item ${on ? 'on' : ''}"><div class="im"><b>${esc(item.name)}</b><span class="dim small">${esc(item.desc)}</span>
+          const ic = ID_ICONS[item.id];
+          return `<div class="item ${on ? 'on' : ''}">${ic ? `<span class="itic" style="background:linear-gradient(135deg,${ic[0]},#0a0e16)">${ic[1]}</span>` : ''}<div class="im"><b>${esc(item.name)}</b><span class="dim small">${esc(item.desc)}</span>
             ${pal ? `<span class="swatch">${pal.map(c => `<i style="background:${c}"></i>`).join('')}</span>` : ''}</div>${act}</div>`; }).join('')}`).join('')}
       <p class="dim small">Les palettes et sons s'appliquent sur le téléphone (Réglages › Couleurs, Sons). Sur le site, une palette achetée peut colorer l'interface.</p>`;
     view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {

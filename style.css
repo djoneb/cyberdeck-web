@@ -243,6 +243,7 @@ canvas.infil { width: min(420px, 100%); cursor: pointer; margin: 0 auto; }
 .item { display: flex; align-items: center; gap: 12px; padding: 10px; margin: 6px 0; border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
 .item.on { border-color: var(--info); } .im { flex: 1; display: flex; flex-direction: column; } .im b { font-size: 17px; }
+.itic { flex: none; width: 58px; height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.10); } .itic svg { width: 44px; height: 42px; }
 .swatch { display: flex; gap: 4px; margin-top: 4px; } .swatch i { width: 18px; height: 10px; }
 
 #nav button { padding: 8px 10px; font-size: 14px; }
