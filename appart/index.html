@@ -13,6 +13,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .tab{border-radius:99px;padding:6px 11px;font:700 12px system-ui;color:var(--dim);cursor:pointer;white-space:nowrap}
 .tab.on{color:#fff;background:linear-gradient(135deg,#1b4f63,#0b1f2b);box-shadow:inset 0 0 0 1px rgba(43,240,255,.5)}
 .tab i{font-style:normal;color:var(--gr)}
+.tab.sw{color:#ffb84d;border:1px dashed rgba(255,184,77,.5)}
 .x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(10,20,28,.85);border:1px solid rgba(255,255,255,.15);font:700 16px system-ui;color:#fff;pointer-events:auto;cursor:pointer}
 .ey{font:600 11px ui-monospace,monospace;letter-spacing:3px}
 .h{font-size:26px;font-weight:800;line-height:1;margin-top:2px}
@@ -76,6 +77,8 @@ const HOMES = {
     price: { lit: 1200, station: 1500, table: 900, bar: 700, koi: 1100, jardin: 600 }, rent: 350, buy: 12000, lv: 22, invites: 2, m2: 70 },
 };
 let homeId = 'capsule', H0 = HOMES[homeId];
+// deux vues : « Chez toi » (tes logements) et « Agence » (les logements pas encore achetés)
+let view = new URLSearchParams(location.search).has('agence') ? 'agence' : 'home';
 // état du jeu (envoyé par l'appli ou le site)
 const hs = id => (ST && ST.homes.find(h => h.id === id)) || { id, mode: '', extra: 0, on: [], paid: 0, buy: HOMES[id].buy };
 const slotsOf = id => HOMES[id].slots + hs(id).extra, usedOf = id => hs(id).on.length;
@@ -142,17 +145,52 @@ function skyline(x0, x1, z0, hmax, n, col) {
     if (N > .5) for (let k = 0; k < 8; k++) { if ((r * 97 + k * 13 + i) % 1 < .45) continue; const q = P(xa + .03 + (k % 2) * (xb - xa) * .45, 0, z0 + .12 + k * (top - z0) / 9); g.fillStyle = k % 3 ? 'rgba(255,210,122,.8)' : 'rgba(43,240,255,.8)'; g.fillRect(q[0], q[1], 2, 2); } }
 }
 function car(x0, x1, z, speed, col, off = 0) { const fx = x0 + (((T * speed + off) % 1.3)) * (x1 - x0); const fp = P(fx, 0, z); glow(fp[0], fp[1], 10, col, .9 * N + .2); g.fillStyle = '#fff'; g.fillRect(fp[0] - 3, fp[1] - 1, 6, 2); }
-function person(x, y, label, col, skin = '#c89a70', id) {
-  const k = pop('guest'); const q = P(x, y, 0), s = S * cam.z;
-  g.save(); g.globalAlpha = k; glow(q[0], q[1], s * .9, col, .25);
-  g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(q[0], q[1], s * .32, s * .14, 0, 0, 7); g.fill();
-  const hb = q[1] - s * 1.55 - Math.abs(Math.sin(T * 2)) * 2;
-  g.fillStyle = shade(col, .3); g.beginPath(); g.roundRect(q[0] - s * .26, hb + s * .35, s * .52, s * 1.2, s * .18); g.fill();
-  g.strokeStyle = rgba(col, .9); g.lineWidth = 2; g.stroke();
-  g.fillStyle = skin; g.beginPath(); g.arc(q[0], hb + s * .15, s * .22, 0, 7); g.fill();
-  g.fillStyle = col; g.fillRect(q[0] - s * .2, hb + s * .06, s * .4, s * .07);
-  g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(label, q[0], hb - s * .2); g.textAlign = 'start';
-  g.restore(); hits.push({ id, x0: q[0] - s * .4, x1: q[0] + s * .4, y0: hb - s * .3, y1: q[1] });
+function person(x, y, z, label, col, skin, id, pose = 'stand', what = '') {
+  const k = pop('guest'), s = S * cam.z, robo = col === GCOL.r;
+  g.save(); g.globalAlpha = k;
+  let hx, hy, foot;
+  if (pose === 'lie') { // allongé sur le lit, tête sur l'oreiller (axe x)
+    const h0 = P(x, y, z + .18), b0 = P(x + .45, y, z + .12), b1 = P(x + 1.4, y, z + .12); glow(b0[0], b0[1], s * 1.1, col, .22);
+    g.lineCap = 'round'; g.strokeStyle = rgba(col, .9); g.lineWidth = s * .5; g.beginPath(); g.moveTo(...b0); g.lineTo(...b1); g.stroke();
+    g.strokeStyle = shade(col, .3); g.lineWidth = s * .4; g.beginPath(); g.moveTo(...b0); g.lineTo(...b1); g.stroke();
+    g.fillStyle = skin; g.beginPath(); g.arc(h0[0], h0[1], s * .22, 0, 7); g.fill(); hx = h0[0]; hy = h0[1] - s * .2; foot = b1[1];
+    const zy = h0[1] - s * .05 - 4 * Math.sin(T * 1.2); g.fillStyle = rgba(col, .8); g.font = '700 11px system-ui'; g.fillText('z', h0[0] + s * .35, zy); g.fillText('z', h0[0] + s * .35 + 7, zy - 9);
+  } else {
+    const q = P(x, y, z), sit = pose === 'sit', h = sit ? 1.05 : 1.55;
+    glow(q[0], q[1], s * .9, col, .25);
+    if (!sit) { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(q[0], q[1], s * .32, s * .14, 0, 0, 7); g.fill(); }
+    const hb = q[1] - s * h - (sit ? Math.sin(T * 1.5) : Math.abs(Math.sin(T * 2)) * 2);
+    g.fillStyle = shade(col, .3); g.beginPath(); g.roundRect(q[0] - s * .26, hb + s * .35, s * .52, s * (h - .35), s * .18); g.fill();
+    g.strokeStyle = rgba(col, .9); g.lineWidth = 2; g.stroke();
+    g.fillStyle = skin; g.beginPath(); robo ? g.roundRect(q[0] - s * .2, hb - s * .06, s * .4, s * .4, s * .08) : g.arc(q[0], hb + s * .15, s * .22, 0, 7); g.fill();
+    g.fillStyle = col; g.fillRect(q[0] - s * .2, hb + s * .06, s * .4, s * .07);
+    hx = q[0]; hy = hb - s * .2; foot = q[1];
+  }
+  g.textAlign = 'center'; g.font = '700 12px system-ui'; g.fillStyle = '#fff'; g.fillText(label, hx, hy);
+  if (what) { g.font = '600 10px system-ui'; g.fillStyle = rgba(col, .95); g.fillText(what, hx, hy - 13); }
+  g.textAlign = 'start';
+  g.restore(); hits.push({ id, x0: hx - s * .6, x1: hx + s * (pose === 'lie' ? 1.8 : .6), y0: hy - 24, y1: foot + 6 });
+}
+// ═══════════ Invités : couleur selon le genre, activités qui changent
+// homme : bleu · femme : rose mauve · IA / robot : vert
+const GENRE = { vasko: 'h', ferrant: 'h', okoro: 'h', kenji: 'h', rook: 'h', tib: 'h', mira: 'f', lou: 'f', veuve: 'f', pixie: 'f', ivana: 'f', vex: 'f', selin: 'f', margaux: 'f', sora: 'r' };
+const GCOL = { h: '#4fa8ff', f: '#e07cff', r: '#7cf29a' }, SKINS = ['#c89a70', '#a87858', '#e0b48c', '#7a5238', '#d8a880'];
+const genre = id => GENRE[id] || 'h';
+// activités possibles par logement : [clé de profondeur, x, y, z, pose, texte]
+const ACTS = {
+  studio: [[9, 4.4, 4.5, 0, 'stand', 'danse sur le tapis'], [5.25, 5.15, 2.05, .45, 'sit', 'sur ton ordinateur'],
+    [5.45, .7, 5.3, () => isOn('capsule') ? .77 : .4, 'lie', 'fait la sieste'], [1.3, 1.7, 1.35, 0, 'stand', 'fouille tes vinyles']],
+  loft: [[9.6, 2.95, 6.1, .55, 'sit', 'sur le canapé'], [7.9, 8.15, 2.15, .5, 'sit', 'sur ta station'],
+    [1.55, .8, 1.6, () => .92 + (isOn('lit') ? .35 + .08 * Math.sin(T * 1.5) : 0), 'lie', 'fait la sieste'], [10.6, 8.2, 6.45, 0, 'stand', 'à la cuisine'],
+    [12.5, 6.2, 6.8, 0, 'stand', 'devant la table holo']],
+};
+let actI = -1;
+function guestItem(items) {
+  const c = guestC(); if (!c || !ACTS[homeId]) return;
+  const list = ACTS[homeId], seed = [...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0), i = (Math.floor(T / 12) + seed) % list.length;
+  if (i !== actI) { if (actI >= 0) born.guest = performance.now(); actI = i; }
+  const [key, x, y, z, pose, what] = list[i], col = GCOL[genre(c.id)], skin = genre(c.id) === 'r' ? '#b8c4d0' : SKINS[seed % SKINS.length];
+  items.push([key, () => person(x, y, typeof z === 'function' ? z() : z, guestLabel(), col, skin, 'guest', pose, what)]);
 }
 function neuraHolo(x, y, z) {
   const nh = P(x, y, z + .06 * Math.sin(T * 2)); glow(nh[0], nh[1], 26, '#2bf0ff', .55);
@@ -281,7 +319,7 @@ function drawStudio(items) {
     g.save(); g.globalAlpha = .35 * k; box(6.05, 2.05, .5, .7, 1.5, 1.2, '#2bf0ff', { emit: 1, line: '#2bf0ff', top: 'rgba(43,240,255,.25)' }); g.restore(); koi(6.4, 2.15, 1.3, .7, .9, 'y'); }]);
   if (isOn('coffre')) items.push([7.6, () => { box(6.1, 4.3, 0, .75, .75, .9, '#3a4050', { line: '#ffb84d', id: 'coffre' }); const q = P(6.85, 4.68, .5); glow(q[0], q[1], 8, '#7cf29a', .9); }]);
   robot(3.6, 4.6, 1.4, .9);
-  if (guest) items.push([9, () => person(4.4, 4.5, guestLabel(), '#ffb84d', '#c89a70', 'guest')]);
+  if (guest) guestItem(items);
 }
 function leaves(x, y, z, k, n, col) { const b = P(x, y, z); g.save(); g.globalAlpha = k; g.strokeStyle = col; g.lineWidth = 3; g.lineCap = 'round';
   for (let i = 0; i < n; i++) { const a = -1.6 + (i - n / 2) * .35 + .05 * Math.sin(T * 1.5 + i); g.beginPath(); g.moveTo(b[0], b[1]); g.quadraticCurveTo(b[0] + Math.cos(a) * 14, b[1] - 30, b[0] + Math.cos(a) * 34 * k, b[1] - (40 + i * 5) * k); g.stroke(); } g.restore(); }
@@ -360,7 +398,7 @@ function drawLoft(items) {
   // petite plante en pot, à gauche du cadre holo
   items.push([8.9, () => { box(.15, 8.3, 0, .55, .55, .7, '#2a2a34'); leaves(.42, 8.57, .7, .85, 7, '#3ac07a'); }]);
   robot(5.6, 3.2, 2.2, .6);
-  if (guest) items.push([12.5, () => person(6.2, 6.8, guestLabel(), '#ff5fa8', '#a87858', 'guest')]);
+  if (guest) guestItem(items);
 }
 
 // ═══════════ boucle
@@ -406,10 +444,12 @@ const $ = id => document.getElementById(id), panel = $('panel');
 let pAct = null;
 const send = a => { try { if (window.CD && CD.act) CD.act(JSON.stringify(a)); } catch (e) { } };
 const mine = id => hs(id).mode !== '', here = () => ST && ST.cur === homeId;
+const listed = () => Object.keys(HOMES).filter(k => view === 'agence' ? hs(k).mode !== 'own' : mine(k));
+function setView(v) { view = v; const l = listed(); if (!l.length && v === 'agence') view = 'home'; const L = listed(); select(L.includes(ST && ST.cur) ? ST.cur : (L[0] || 'capsule')); }
 const guestC = () => ST && ST.guest && ST.contacts.find(c => c.id === ST.guest);
 const guestLabel = () => { const c = guestC(); return c ? c.name.split(' ')[0].replace(/[«»"]/g, '').toUpperCase() : ''; };
 function show(id) {
-  if (id === 'guest') { const c = guestC(); if (c) toast(c.name, 'Passe la soirée chez toi. Affinité ' + c.aff + '.'); return; }
+  if (id === 'guest') { const c = guestC(); if (c) { const a = (ACTS[homeId] || [])[actI]; toast(c.name, 'Passe la soirée chez toi' + (a ? ' et ' + a[5] : '') + '. Affinité ' + c.aff + '.'); } return; }
   const i = INFO[id]; if (!i) return; let d = i[1], btn = i[2], act = null;
   const caps = (ST && ST.caps) || {};
   if (id === 'lit' && here()) { const b = { capsule: ['pod', 5], studio: ['capsule', 25], loft: ['lit', 60] }[homeId];
@@ -423,16 +463,18 @@ $('pB').onclick = () => { panel.classList.remove('on'); const a = pAct; pAct = n
 $('close').onclick = () => { try { window.CD && CD.close && CD.close(); } catch (e) { } };
 function paint() {
   const st = ST || { eddies: 0, level: 1, cur: '', due: 0, own: [], contacts: [], inv: 0, guests: 0 };
-  $('tabs').innerHTML = Object.entries(HOMES).map(([k, h]) => `<span class="tab ${k === homeId ? 'on' : ''}" data-h="${k}">${st.cur === k ? '<i>●</i> ' : ''}${h.tab}</span>`).join('');
+  const sw = view === 'agence' ? (st.cur ? `<span class="tab sw" data-v="home">⌂ Chez toi</span>` : '')
+    : (Object.keys(HOMES).some(k => hs(k).mode !== 'own') ? `<span class="tab sw" data-v="agence">＋ Agence</span>` : '');
+  $('tabs').innerHTML = listed().map(k => `<span class="tab ${k === homeId ? 'on' : ''}" data-h="${k}">${st.cur === k ? '<i>●</i> ' : ''}${HOMES[k].tab}</span>`).join('') + sw;
   const s = hs(homeId);
   $('ey').textContent = H0.ey; $('ey').style.color = H0.col; $('ti').textContent = H0.name;
   $('sub').innerHTML = (s.mode === 'own' ? '<b>À toi</b>' : s.mode === 'rent' ? `<b>Loué · ${fmt(H0.rent)} €$/sem</b>` : `<b>${fmt(H0.rent)} €$/sem</b> · achat ${fmt(s.buy)} €$`) + ` · ${H0.m2} m²` + (H0.lv > 1 ? ` · niveau ${H0.lv}` : '');
-  $('cPhase').textContent = PH[phaseI]; $('cMeteo').textContent = METEO[meteo] || '';
+  $('cPhase').textContent = PH[phaseI]; $('cMeteo').textContent = (METEO[meteo] || '') + (ST && ST.wend != null ? ` · jusqu'à ${ST.wend} h` : '');
   const inv = H0.invites;
   $('cGuest').textContent = !here() ? '' : !inv ? '♥ Trop petit pour inviter' : st.inv >= inv ? `♥ Visites du jour ${st.inv}/${inv}` : `♥ Inviter (${st.inv}/${inv})`;
   $('cGuest').classList.toggle('off', !inv || st.inv >= inv);
   guest = here() && !!guestC() && inv > 0;
-  const ag = $('ag'), live = here() && mine(homeId);
+  const ag = $('ag'), live = view === 'home' && here() && mine(homeId);
   $('bot').style.display = $('slots').style.display = live ? '' : 'none';
   ag.classList.toggle('on', !live || st.due > 0);
   if (live && st.due > 0) {
@@ -443,9 +485,10 @@ function paint() {
     const lock = st.level < H0.lv, fx = H0.ups.map(u => u[2]).join(' · ');
     let bt = '';
     if (s.mode === 'own') bt = `<button data-a="move">Emménager ici</button>`;
+    else if (s.mode === 'rent') bt = `<button data-a="buy">Acheter · ${fmt(s.buy)} €$</button>`;
     else if (lock) bt = `<button disabled>🔒 Niveau ${H0.lv} requis</button>`;
     else bt = `<button data-a="rent">Louer · ${fmt(H0.rent)} €$/sem</button><button class="sec" data-a="buy">Acheter · ${fmt(s.buy)} €$</button>`;
-    const note = s.mode === 'own' ? 'Ce logement est à toi. Tes objets t\'attendent.' : (st.cur && hs(st.cur).mode === 'rent' ? 'Si tu changes de logement, ta location actuelle s\'arrête (tes objets restent à toi).' : 'Le loyer est prélevé chaque lundi. En achetant, 25 % des loyers déjà payés sont déduits.');
+    const note = s.mode === 'rent' ? `Tu loues ce logement. En l'achetant, 25 % des loyers déjà payés (${fmt(s.paid)} €$) sont déduits, et plus jamais de loyer.` : s.mode === 'own' ? 'Ce logement est à toi. Tes objets t\'attendent.' : (st.cur && hs(st.cur).mode === 'rent' ? 'Si tu changes de logement, ta location actuelle s\'arrête (tes objets restent à toi).' : 'Le loyer est prélevé chaque lundi. En achetant, 25 % des loyers déjà payés sont déduits.');
     ag.innerHTML = `<div class="l"><b>Agence · ${H0.name}</b> · ${H0.slots} emplacement${H0.slots > 1 ? 's' : ''} (jusqu'à ${H0.slots + H0.slotPrices.length})${inv ? ` · ${inv} invité${inv > 1 ? 's' : ''}/jour` : ''}</div><div class="fx">Objets possibles : ${fx}${homeId === 'loft' ? ' · Loft : gigs +10 %' : ''}</div><div class="fx">${note}</div><div class="bt">${bt}</div>`;
   }
   const used = usedOf(homeId), max = H0.slots + H0.slotPrices.length, next = H0.slotPrices[s.extra];
@@ -457,7 +500,7 @@ function paint() {
     return `<div class="up ${on ? 'on' : ''}" data-k="${k}"><b>${n}</b>${t}</div>`; }).join('');
 }
 function select(id) { homeId = id; H0 = HOMES[id]; cam.x = cam.y = 0; cam.z = 1; panel.classList.remove('on'); fit(); paint(); }
-$('tabs').onclick = e => { const t = e.target.closest('[data-h]'); if (t) select(t.dataset.h); };
+$('tabs').onclick = e => { const v = e.target.closest('[data-v]'); if (v) { setView(v.dataset.v); return; } const t = e.target.closest('[data-h]'); if (t) select(t.dataset.h); };
 $('ag').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'buy') toast('Acheter ' + H0.name, `${fmt(hs(homeId).buy)} €$, et plus jamais de loyer.`, 'Confirmer', () => send({ a: 'buy', h: homeId }));
   else if (a === 'rent') toast('Louer ' + H0.name, `${fmt(H0.rent)} €$ maintenant pour la première semaine, puis chaque lundi.`, 'Confirmer', () => send({ a: 'rent', h: homeId }));
@@ -469,12 +512,12 @@ $('bot').onclick = e => { if (e.target.closest('[data-slot]')) { send({ a: 'slot
     else toast('Plus de place', `Tous tes emplacements sont pris. Un emplacement de plus coûte ${fmt(p)} €$.`, `Acheter · ${fmt(p)} €$`, () => send({ a: 'slot', h: homeId }));
     return; }
   send({ a: 'obj', h: homeId, k }); };
-$('cPhase').onclick = () => { phaseI = (phaseI + 1) % 3; paint(); };
-$('cMeteo').onclick = () => { meteo = (meteo + 1) % 5; paint(); };
+// aperçu hors jeu seulement : dans l'appli et le site, l'heure et la météo sont celles de la carte (changent toutes les 3 h)
+if (!window.CD) { $('cPhase').onclick = () => { phaseI = (phaseI + 1) % 3; paint(); }; $('cMeteo').onclick = () => { meteo = (meteo + 1) % 5; paint(); }; }
 $('cGuest').onclick = () => { const st = ST; if (!st || !here()) return;
   if (!H0.invites) { toast('Pas de place', `Dans ${H0.m2} m², tu ne peux recevoir personne. Il faudra un logement plus grand.`); return; }
   if (st.inv >= H0.invites) { toast('Assez de visites', 'Reviens demain pour inviter quelqu\'un d\'autre.'); return; }
-  $('pickL').innerHTML = st.contacts.map(c => `<div class="c" data-c="${c.id}">${c.name}<span>♥ ${c.aff}</span></div>`).join(''); $('pick').classList.add('on'); };
+  $('pickL').innerHTML = st.contacts.map(c => `<div class="c" data-c="${c.id}"><span style="color:${GCOL[genre(c.id)]};font-size:14px;margin-right:8px">●</span>${c.name}<span style="margin-left:auto">♥ ${c.aff}</span></div>`).join(''); $('pick').classList.add('on'); };
 $('pick').onclick = e => { const c = e.target.closest('[data-c]'); $('pick').classList.remove('on'); if (c) send({ a: 'invite', c: c.dataset.c }); };
 const ptrs = new Map(); let moved = 0, pinch0 = 0, z0 = 1;
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = cam.z; } });
@@ -489,14 +532,18 @@ function boot(st) {
   ST = typeof st === 'string' ? JSON.parse(st) : st;
   phaseI = ST.phase <= 1 ? 0 : ST.phase === 2 ? 1 : 2; meteo = ST.weather | 0;
   if (ST.guest) born.guest = performance.now();
-  select(ST.cur || 'capsule');
+  if (!ST.cur) view = 'agence';
+  setView(view);
 }
 /** Mise à jour après une action : nouvel état + message. */
 function update(st, msg) {
   const prev = ST; ST = typeof st === 'string' ? JSON.parse(st) : st;
+  phaseI = ST.phase <= 1 ? 0 : ST.phase === 2 ? 1 : 2; meteo = ST.weather | 0;
   ST.homes.forEach(h => { const o = prev && prev.homes.find(x => x.id === h.id); h.on.forEach(k => { if (!o || !o.on.includes(k)) born[k] = performance.now(); }); });
   if (ST.guest && (!prev || prev.guest !== ST.guest)) born.guest = performance.now();
-  if (prev && ST.cur !== prev.cur && ST.cur) select(ST.cur); else paint();
+  // en agence, dès qu'on loue ou achète, on passe chez soi
+  const got = prev && view === 'agence' && ST.homes.some(h => { const o = prev.homes.find(x => x.id === h.id); return o && h.mode && o.mode !== h.mode; });
+  if (got) setView('home'); else if (prev && ST.cur !== prev.cur && ST.cur) select(ST.cur); else paint();
   if (msg) toast('Chez toi', msg);
 }
 resize(); paint(); requestAnimationFrame(draw);

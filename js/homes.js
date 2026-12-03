@@ -154,11 +154,11 @@ function act0(j) {
 }
 
 /** État complet envoyé à la scène (même format que l'appli). */
-export function state(phase, weather) {
+export function state(phase, weather, wend) {
   return {
     eddies: S.eddies(), level: level(), cur: cur(), due: due(), own: owned(),
     homes: HOMES.map(h => ({ id: h.id, mode: mode(h.id), extra: extra(h.id), on: installed(h.id), paid: paid(h.id), buy: buyPrice(h) })),
     contacts: CONTACTS.map(c => ({ id: c.id, name: c.name, aff: affinity(c.id) })).sort((a, b) => b.aff - a.aff),
-    inv: invitesToday(), guest: guestToday(), guests: guests().length, phase, weather, caps: { sleep: false, breach: false },
+    inv: invitesToday(), guest: guestToday(), guests: guests().length, phase, weather, wend, caps: { sleep: false, breach: false },
   };
 }
