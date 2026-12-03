@@ -14,6 +14,11 @@ export const HOMES = [
   H('loft', 'Loft de Chromeville', 350, 12000, 70, 22, 4, [600, 1000, 1600, 2400], 2, [
     ['lit', 'Lit flottant', 'Veille +60 €$', 1200], ['station', 'Station netrun pro', 'Breach +20 s', 1500], ['table', 'Table holo', "Gigs +5 % d'eddies", 900],
     ['bar', 'Barman robot', 'Invités : affinité +2', 700], ['koi', 'Bassin à koïs', 'Cyberpsychose −5 %', 1100], ['jardin', 'Jardin vertical', 'Cyberpsychose −10 %', 600]]),
+  // la villa : deux niveaux (rez-de-chaussée spa + cuisine, étage chambre + salon)
+  H('villa', 'Villa du Cap', 900, 40000, 300, 30, 6, [1200, 2000, 3000, 4500], 3, [
+    ['piscine', 'Piscine', 'Cyberpsychose −10 %', 3000], ['jacuzzi', 'Jacuzzi', 'Cyberpsychose −10 %', 2500], ['sauna', 'Sauna', 'Veille +40 €$', 1800],
+    ['cave', 'Cave à vins', 'Invités : affinité +2', 1200], ['drone', 'Drone majordome', 'Crise : frais −30 %', 2000], ['king', 'Lit king-size', 'Veille +100 €$', 2500],
+    ['ecran', 'Écran géant', "Gigs +5 % d'eddies", 1500], ['salle', 'Salle netrun', 'Breach +30 s', 3500]]),
 ];
 /** Contacts de la saison 4 : pas encore de cartes holo pour eux. */
 export const S4_CONTACTS = ['tib', 'selin', 'margaux'];
@@ -45,11 +50,11 @@ export function active() { const h = byId(cur()); return h && due() < 2 ? h : nu
 const has = (o) => { const h = active(); return !!h && installed(h.id).includes(o); };
 
 // ── Avantages
-export const veilleBonus = () => (has('pod') ? 5 : 0) + (has('capsule') ? 25 : 0) + (has('lit') ? 60 : 0);
-export const breachBonus = () => (has('netrun') ? 10 : 0) + (has('station') ? 20 : 0);
-export const psychoCut = () => [['chauffe', 5], ['plante', 5], ['koi', 5], ['jardin', 10]].reduce((n, [o, v]) => n + (has(o) ? v : 0), 0);
-export const gigPct = () => ['radio', 'aqua', 'table'].filter(has).length * 5 + (active()?.id === 'loft' ? 10 : 0);
-export const crisisCut = () => has('coffre') ? 20 : 0;
+export const veilleBonus = () => (has('pod') ? 5 : 0) + (has('capsule') ? 25 : 0) + (has('lit') ? 60 : 0) + (has('sauna') ? 40 : 0) + (has('king') ? 100 : 0);
+export const breachBonus = () => (has('netrun') ? 10 : 0) + (has('station') ? 20 : 0) + (has('salle') ? 30 : 0);
+export const psychoCut = () => [['chauffe', 5], ['plante', 5], ['koi', 5], ['jardin', 10], ['piscine', 10], ['jacuzzi', 10]].reduce((n, [o, v]) => n + (has(o) ? v : 0), 0);
+export const gigPct = () => ['radio', 'aqua', 'table', 'ecran'].filter(has).length * 5 + ({ loft: 10, villa: 15 }[active()?.id] || 0);
+export const crisisCut = () => (has('coffre') ? 20 : 0) + (has('drone') ? 30 : 0);
 
 function spend(n) { if (S.eddies() < n) return false; S.setI('cyberdeck_b5', 'eddies', S.eddies() - n); return true; }
 const affinity = (id) => S.get(HP, 'aff_' + id, 0);
@@ -147,7 +152,7 @@ function act0(j) {
       if (invitesToday() >= c.invites) return 'Assez de visites pour aujourd\'hui. Reviens demain.';
       const who = CONTACTS.find(x => x.id === j.c); if (!who) return 'Contact inconnu.';
       if (seenToday().includes(who.id)) return `${who.name} t'a déjà rendu visite aujourd'hui. Reviens demain.`;
-      const gain = 3 + (has('vinyle') || has('bar') ? 2 : 0);
+      const gain = 3 + (has('vinyle') || has('bar') || has('cave') ? 2 : 0);
       S.setI(HP, 'aff_' + who.id, Math.max(0, Math.min(100, affinity(who.id) + gain)));
       S.setI(B9, 'home_inv_' + today(), invitesToday() + 1); S.setSet(B9, 'home_guests', [...new Set([...guests(), who.id])]); S.setS(B9, 'home_guest_' + today(), who.id);
       S.setSet(B9, 'home_seen_' + today(), [...new Set([...seenToday(), who.id])]);

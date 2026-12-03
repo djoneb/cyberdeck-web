@@ -21,6 +21,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
 .chip{border-radius:99px;padding:6px 12px;font:700 12px system-ui;color:#fff;background:linear-gradient(135deg,#1b4f63,#0b1f2b);border:1px solid rgba(43,240,255,.45);cursor:pointer;user-select:none}
 .chip.pk{background:linear-gradient(135deg,#5a1840,#1f0b18);border-color:rgba(255,63,164,.5)}
+#cFloor{background:linear-gradient(135deg,#5a4318,#1f170b);border-color:rgba(255,210,122,.6)}
 .chip.off{opacity:.45}.chip:empty{display:none}
 .bot{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .bot::-webkit-scrollbar{display:none}
@@ -45,7 +46,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div class="top">
   <div class="row"><div class="tabs" id="tabs"></div><div class="x" id="close">✕</div></div>
   <div><div class="ey" id="ey"></div><div class="h" id="ti"></div><div class="sub" id="sub"></div></div>
-  <div class="chips"><span class="chip" id="cPhase"></span><span class="chip" id="cMeteo"></span><span class="chip pk" id="cGuest"></span></div>
+  <div class="chips"><span class="chip" id="cPhase"></span><span class="chip" id="cMeteo"></span><span class="chip pk" id="cGuest"></span><span class="chip" id="cFloor"></span></div>
 </div>
 <div class="panel" id="panel"><div class="t"><b id="pT"></b><span id="pD"></span></div><button id="pB"></button></div>
 <div class="slots" id="slots"></div>
@@ -62,7 +63,7 @@ const PH = ['☀ Jour', '✦ Soir', '☾ Nuit'], METEO = ['☀ Ciel clair', '☂
 const phases = [{ amb: .78, s1: '#6fb7e8', s2: '#f2c7a0', neon: .45 }, { amb: .5, s1: '#2a1450', s2: '#ff7a4a', neon: .8 }, { amb: .26, s1: '#05050f', s2: '#1a0b30', neon: 1 }];
 let phaseI = 2, meteo = 1, guest = false, ST = null;
 
-// ═══════════ Les trois logements
+// ═══════════ Les quatre logements
 const HOMES = {
   capsule: { tab: 'Capsule · Docks', ey: 'DOCKS NOIRS · QUAI 9 · CAPSULE 31', name: 'Capsule des Docks', col: '#8fb7ff',
     sub: '<b>60 €$/sem</b> · achat 1 200 €$ · 9 m²', size: [4.2, 4.2, 3.2], slots: 1, slotPrices: [150, 300], guest: null,
@@ -75,6 +76,11 @@ const HOMES = {
     sub: '<b>350 €$/sem</b> · achat 12 000 €$ · 70 m² · niveau 22', size: [10, 9, 5.4], slots: 4, slotPrices: [600, 1000, 1600, 2400], guest: ['selin', 'Selin', '#ff5fa8'],
     ups: [['lit', 'Lit flottant', 'Veille +60 €$'], ['station', 'Station netrun pro', 'Breach +20 s'], ['table', 'Table holo', 'Gigs +5 % d\'eddies'], ['bar', 'Barman robot', 'Invités : affinité +2'], ['koi', 'Bassin à koïs', 'Cyberpsychose −5 %'], ['jardin', 'Jardin vertical', 'Cyberpsychose −10 %']],
     price: { lit: 1200, station: 1500, table: 900, bar: 700, koi: 1100, jardin: 600 }, rent: 350, buy: 12000, lv: 22, invites: 2, m2: 70 },
+  villa: { tab: 'Villa · Cap', ey: 'CAP DES BRUMES · FALAISE · DEUX NIVEAUX', name: 'Villa du Cap', col: '#ffd27a',
+    sub: '<b>900 €$/sem</b> · achat 40 000 €$ · 300 m² · niveau 30', size: [16, 13, 5.4], slots: 6, slotPrices: [1200, 2000, 3000, 4500], guest: null,
+    ups: [['piscine', 'Piscine', 'Cyberpsychose −10 %'], ['jacuzzi', 'Jacuzzi', 'Cyberpsychose −10 %'], ['sauna', 'Sauna', 'Veille +40 €$'], ['cave', 'Cave à vins', 'Invités : affinité +2'],
+      ['drone', 'Drone majordome', 'Crise : frais −30 %'], ['king', 'Lit king-size', 'Veille +100 €$'], ['ecran', 'Écran géant', 'Gigs +5 % d\'eddies'], ['salle', 'Salle netrun', 'Breach +30 s']],
+    price: { piscine: 3000, jacuzzi: 2500, sauna: 1800, cave: 1200, drone: 2000, king: 2500, ecran: 1500, salle: 3500 }, rent: 900, buy: 40000, lv: 30, invites: 3, m2: 300 },
 };
 let homeId = 'capsule', H0 = HOMES[homeId];
 // deux vues : « Chez toi » (tes logements) et « Agence » (les logements pas encore achetés)
@@ -186,8 +192,14 @@ const ACTS = {
     [0, .8, 1.6, () => .8 + (isOn('lit') ? .35 + .08 * Math.sin(T * 1.5) : 0), 'lie', 'fait la sieste', '', 'lit'], [11.0, 6.0, 8.2, 0, 'stand', 'danse au salon'], [10.6, 8.2, 6.45, 0, 'stand', 'à la cuisine'],
     [12.5, 6.2, 6.8, 0, 'stand', 'devant la table holo', 'table'], [10.7, 9.8, 5.5, 0, 'stand', 'boit un verre au bar', 'bar'],
     [8.4, 6.6, 3.9, 0, 'stand', 'regarde les koïs', 'koi'], [3.0, .7, 3.25, 0, 'stand', 'arrose le jardin', 'jardin']],
+  // villa : le 9ᵉ champ dit à quel niveau (on ne montre l'invité que là où tu regardes)
+  villa: [[0, 3.6, 2.0, .12, 'lie', 'fait la planche dans la piscine', 'piscine', 'piscine', 'rdc'], [11.5, 7.85, 6.0, .3, 'lie', 'bronze sur un transat', 'piscine', '', 'rdc'],
+    [0, 4.0, 7.0, .1, 'sit', 'se détend dans le jacuzzi', 'jacuzzi', 'jacuzzi', 'rdc'], [16.8, 14.4, 2.4, 0, 'stand', 'sort du sauna', 'sauna', '', 'rdc'],
+    [19.5, 4.7, 10.2, 0, 'stand', 'à la cuisine', '', '', 'rdc'], [21.5, 8.7, 11.1, .45, 'sit', 'à table', '', '', 'rdc'], [21.9, 13.5, 8.4, 0, 'stand', 'choisit une bouteille à la cave', 'cave', '', 'rdc'],
+    [0, 3.0, 2.2, () => isOn('king') ? .8 : .55, 'lie', 'fait la sieste', '', 'lit', 'etage'], [0, 11.0, 6.4, .55, 'sit', 'sur le canapé', '', 'canape', 'etage'],
+    [0, 12.3, 12.1, .45, 'sit', 'sur ton ordinateur', '', 'chaise', 'etage'], [12.5, 1.7, 10.8, 0, 'stand', 'essaie des tenues au dressing', '', '', 'etage'], [20.5, 13.5, 9.6, 0, 'stand', 'danse au salon', '', '', 'etage']],
 };
-const actsHere = () => (ACTS[homeId] || []).filter(a => !a[6] || isOn(a[6]));
+const actsHere = () => (ACTS[homeId] || []).filter(a => (!a[6] || isOn(a[6])) && (!a[8] || homeId !== 'villa' || a[8] === vfloor()));
 let actI = -1, guestAt = null;
 // meubles qui dessinent eux-mêmes l'invité : 'chaise' (entre l'assise et le dossier), 'lit' (sur le matelas, sous le cadre)
 const anchor = at => { if (guestAt && guestAt.at === at) guestAt.fn(); };
@@ -409,6 +421,97 @@ function drawLoft(items) {
   if (guest) guestItem(items);
 }
 
+// ═══════════ VILLA DU CAP (deux niveaux : rez-de-chaussée spa + cuisine, étage chambre + salon)
+let vfl = 'rdc';
+const vfloor = () => MINI ? (Math.floor(T / 10) % 2 ? 'etage' : 'rdc') : vfl;   // l'aperçu montre les deux niveaux tour à tour
+function water(x, y, z, w, d, col = '#3ad0ff') {
+  const top = [P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)];
+  poly(top, rgba(col, .35 + .15 * N), rgba(col, .8), 1.5);
+  g.save(); poly(top); g.clip(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1;
+  for (let i = 0; i < 6; i++) { const v = (T * .15 + i / 6) % 1; g.beginPath(); g.moveTo(...P(x, y + v * d, z)); g.lineTo(...P(x + w, y + v * d + Math.sin(T + i) * .1, z)); g.stroke(); }
+  g.restore(); const c = P(x + w / 2, y + d / 2, z); glow(c[0], c[1], S * cam.z * w * .5, col, .2 + .15 * N);
+}
+function roundWater(cx, cy, r, col = '#2bf0ff') {
+  floorEllipse(cx, cy, r + .25, shade('#d8d0c0', .5 + A * .5), rgba('#f0e6d0', .6));
+  floorEllipse(cx, cy, r, rgba(col, .45 + .15 * N), rgba(col, .9));
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + T * .3, q = P(cx + Math.cos(a) * r * .6, cy + Math.sin(a) * r * .6); g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.arc(q[0], q[1], 1.5 + 1.5 * Math.abs(Math.sin(T * 3 + i)), 0, 7); g.fill(); }
+  const c = P(cx, cy); glow(c[0], c[1], S * cam.z * r * 1.4, col, .3);
+}
+function label3(x, y, z, txt, col = '#ffd27a') { const q = P(x, y, z); g.save(); g.font = '800 11px system-ui'; g.textAlign = 'center'; g.fillStyle = rgba(col, .95); g.shadowColor = col; g.shadowBlur = 8; g.fillText(txt, q[0], q[1]); g.restore(); }
+function wallSeg(x0, y0, x1, y1, h, col, line) { const t = .14; if (y0 === y1) box(x0, y0 - t / 2, 0, x1 - x0, t, h, col, { line }); else box(x0 - t / 2, y0, 0, t, y1 - y0, h, col, { line }); neonLine(line, 2, [x0, y0, h], [x1, y1, h]); }
+function palm(x, y, s = 1) { box(x - .3, y - .3, 0, .6, .6, .55, '#3a3430'); leaves(x, y, .55, s, 9, '#3ac07a'); leaves(x + .05, y, .9, s * .8, 6, '#5fe09a'); }
+function vsea(x0, x1, z0, z1) {   // la baie : mer, soleil, la ville au loin
+  const hz = z0 + (z1 - z0) * .35, sun = P((x0 + x1) * .62, 0, hz + .4);
+  glow(sun[0], sun[1], 70, '#ffb84d', .3 + .4 * A); g.fillStyle = rgba('#ffd27a', .4 + .5 * A); g.beginPath(); g.arc(sun[0], sun[1], 14, 0, 7); g.fill();
+  poly([P(x0, 0, z0), P(x1, 0, z0), P(x1, 0, hz), P(x0, 0, hz)], shade('#0a3050', .5 + A * .6));
+  for (let i = 0; i < 10; i++) { const zz = z0 + (hz - z0) * (i / 10), xx = x0 + ((T * .05 + i * .37) % 1) * (x1 - x0); line3(rgba('#ffd27a', .25), 1, [xx, 0, zz], [xx + .6, 0, zz]); }
+  skyline(x0 + (x1 - x0) * .7, x1, hz, 1.2, 10, '#0c1426'); car(x0, x1, z1 - .8, .05, '#ff3fa4', .2); car(x0, x1, z1 - 1.3, .08, '#2bf0ff', .7);
+}
+function vwindow() { const x0 = .3, x1 = RW - .3, z0 = .2, z1 = RH - .3, win = [P(x0, 0, z0), P(x1, 0, z0), P(x1, 0, z1), P(x0, 0, z1)];
+  sky(win, x0, x1, z0, z1, () => vsea(x0, x1, z0, z1)); poly(win, null, rgba('#ffd27a', .3 + .4 * N), 2); for (let x = x0 + 2.6; x < x1; x += 2.6) line3(rgba('#ffd27a', .25), 1.5, [x, 0, z0], [x, 0, z1]); }
+function vdrone() { if (!isOn('drone')) return; const k = pop('drone'), a = T * .4, x = RW / 2 + Math.cos(a) * 4.5, y = RD / 2 + Math.sin(a) * 3.5, q = P(x, y, 3.4 + .1 * Math.sin(T * 3));
+  g.save(); g.globalAlpha = k; g.fillStyle = '#2a3040'; g.beginPath(); g.ellipse(q[0], q[1], 12, 5, 0, 0, 7); g.fill(); g.strokeStyle = rgba('#ffd27a', .9); g.lineWidth = 1.5; g.stroke();
+  [-1, 1].forEach(s => { g.beginPath(); g.ellipse(q[0] + s * 13, q[1] - 3, 7, 2, 0, 0, 7); g.strokeStyle = 'rgba(200,220,255,.5)'; g.stroke(); });
+  glow(q[0], q[1] + 4, 10, '#ffd27a', .9); g.restore(); hits.push({ id: 'drone', x0: q[0] - 20, x1: q[0] + 20, y0: q[1] - 10, y1: q[1] + 10 }); }
+
+function drawVilla(items) { (vfloor() === 'rdc' ? villaRdc : villaEtage)(items); items.push([30, vdrone]); if (guest) guestItem(items); }
+// ── rez-de-chaussée : spa (piscine, jacuzzi, sauna, transats, cave) / cuisine + salle à manger, escalier
+function villaRdc(items) {
+  room({ floor: '#c8c0b0', grid: '#ffd27a', wallX: '#241e1a', wallY: '#1c1612', base: '#ffd27a' });
+  poly([P(0, 9.3), P(RW, 9.3), P(RW, RD), P(0, RD)], shade('#3a2e26', .55 + A * .6)); // cuisine : parquet
+  vwindow();
+  if (isOn('piscine')) items.push([7, () => { const k = pop('piscine'); box(.75, .55, 0, 9.0, 3.7, .12, '#e8e2d4', { line: '#ffd27a', id: 'piscine' }); g.save(); g.globalAlpha = k; water(1.0, .8, .1, 8.5, 3.2); g.restore(); anchor('piscine'); }]);
+  else items.push([7, () => { poly([P(1.0, .8), P(9.5, .8), P(9.5, 4.0), P(1.0, 4.0)], null, rgba('#ffd27a', .35), 1); label3(5.2, 2.4, .1, 'EMPLACEMENT PISCINE'); }]);
+  if (isOn('piscine')) items.push([11, () => [7.5, 8.6, 9.7].forEach(x => { box(x, 5.2, 0, .7, 1.8, .3, '#f0ece4', { line: '#ffd27a' }); box(x, 5.2, .3, .7, .5, .35, '#f0ece4'); })]);
+  if (isOn('jacuzzi')) items.push([12, () => { const k = pop('jacuzzi'); g.save(); g.globalAlpha = k; roundWater(4.0, 7.0, 1.3); g.restore(); anchor('jacuzzi'); steam(4.0, 7.0, .1, 5); hitPts('jacuzzi', [P(2.5, 5.5), P(5.5, 8.5)]); }]);
+  if (isOn('sauna')) items.push([12.5, () => { const k = pop('sauna'), x = 11.4, y = .3, w = 2.6, d = 2.8, h = 2.6 * k;
+    box(x, y, 0, w, d, .12, '#3a2a1c'); box(x, y, .12, w, d, h, '#8a5a32', { line: '#ffb84d', id: 'sauna' });
+    for (let i = 1; i < 5; i++) line3('rgba(40,20,10,.5)', 1, [x + w, y, .12 + i * h / 5], [x + w, y + d, .12 + i * h / 5]);
+    poly([P(x + w, y + d * .55, .15), P(x + w, y + d * .9, .15), P(x + w, y + d * .9, h - .1), P(x + w, y + d * .55, h - .1)], rgba('#ffd27a', .25 + .2 * N), rgba('#ffd27a', .8), 1.5);
+    steam(x + w / 2, y + d / 2, h + .1, 4); label3(x + w / 2, y + d / 2, h + .5, 'SAUNA'); }]);
+  if (isOn('cave')) items.push([15.5, () => { const k = pop('cave'); box(12.0, 6.8, 0, 3.0, 1.0, 1.1 * k, '#5a3a22', { line: '#ffd27a', id: 'cave' }); box(11.95, 6.75, 1.1 * k, 3.1, 1.1, .06, '#7a5232');
+    for (let i = 0; i < 10; i++) { const q = P(12.2 + i * .27, 7.8, .3 + (i % 3) * .25); g.fillStyle = i % 2 ? '#7a1a2a' : '#2a4a1a'; g.fillRect(q[0] - 2, q[1] - 6, 4, 8); } }]);
+  // escalier vers l'étage (on le touche pour monter)
+  items.push([8.5, () => { for (let i = 0; i < 8; i++) box(.1, 8.1 - i * .5, i * .45, 1.0, .5, .45, '#8a6a4a', { line: '#ffd27a' }); hitPts('escalier', [P(.1, 4.6, 3.6), P(1.1, 8.6, 0)]); label3(.6, 5.0, 4.0, '▲ ÉTAGE'); }]);
+  items.push([16.4, () => { wallSeg(0, 9.3, 9.6, 9.3, 1.0, '#3a3030', '#ffd27a'); wallSeg(10.8, 9.3, RW, 9.3, 1.0, '#3a3030', '#ffd27a'); }]);
+  items.push([18, () => { box(.05, 9.6, 0, .9, 3.3, .95, '#e8e4dc', { line: '#ffd27a' }); box(.03, 9.6, .95, .94, 3.3, .06, '#ffffff'); box(.05, 11.9, 0, .9, 1.0, 2.6, '#c8ccd4', { line: '#ffd27a' }); }]);
+  items.push([20, () => { box(3.2, 10.6, 0, 3.0, 1.1, .95, '#e8e4dc', { line: '#ffd27a', id: 'cuisine' }); box(3.15, 10.55, .95, 3.1, 1.2, .06, '#ffffff');
+    [3.8, 4.7, 5.6].forEach(x => { line3('rgba(220,210,190,.4)', 1, [x, 11.1, RH], [x, 11.1, 2.4]); const l = P(x, 11.1, 2.35); glow(l[0], l[1] + 6, 22, '#ffd27a', .6); }); }]);
+  items.push([21, () => { box(9.0, 10.8, 0, 2.4, 1.2, .75, '#5a3a22', { line: '#ffd27a', id: 'table_v' }); [[8.5, 10.9], [8.5, 11.5], [11.5, 10.9], [11.5, 11.5]].forEach(([x, y]) => box(x, y, 0, .4, .4, .45, '#2a2220')); }]);
+  items.push([18.5, () => palm(15.3, 5.4)]); items.push([24, () => palm(15.3, 12.4)]);
+  robot(12, 4.6, 2.0, .6);
+}
+// ── étage : chambre (lit, écran, dressing) / salon (canapé, écran géant, bureau netrun), trémie de l'escalier
+function villaEtage(items) {
+  room({ floor: '#3a2a3a', grid: '#b98cff', wallX: '#241e2a', wallY: '#1c1620', base: '#b98cff' });
+  poly([P(8.5, 0), P(RW, 0), P(RW, RD), P(8.5, RD)], shade('#3a2e26', .55 + A * .6)); // salon : parquet
+  vwindow();
+  if (isOn('ecran')) { const k = pop('ecran'); g.save(); g.globalAlpha = k; const pts = [P(.03, 2.2, 1.3), P(.03, 6.4, 1.3), P(.03, 6.4, 3.3), P(.03, 2.2, 3.3)]; poly(pts, `hsla(${(T * 20) % 360},70%,40%,.85)`, rgba('#b98cff', .8), 2); g.restore(); }
+  items.push([4, () => { const king = isOn('king');
+    if (king) { const k = pop('king'), sh = P(3.9, 2.2, .1); glow(sh[0], sh[1], 80, '#b98cff', .3 * N + .1); box(2.2, .6, 0, 3.4, 3.2, .35, '#2a2430', { line: '#b98cff', id: 'lit' }); box(2.4, .8, .35, 3.0, 2.8, .35, '#f0ecf4');
+      box(2.45, .85, .7, 2.9, 2.7, .1, '#7a5ac8', { top: shade('#8a6ad8', .8 + .4 * A) }); box(2.45, .85, .8, .8, 2.7, .16, '#ffffff'); anchor('lit'); }
+    else { box(2.4, .8, 0, 2.4, 2.4, .4, '#3a3448', { id: 'lit' }); box(2.45, .85, .4, 2.3, 2.3, .15, '#5a4a7a'); box(2.45, .85, .55, .6, 2.3, .1, '#c8d0e0'); anchor('lit'); } }]);
+  items.push([11, () => { box(.1, 9.0, 0, 1.2, 3.5, 2.4, '#2a2430', { line: '#b98cff', id: 'dressing' }); label3(.7, 10.7, 2.8, 'DRESSING', '#b98cff'); }]);
+  // trémie : l'escalier descend au rez-de-chaussée (on la touche pour descendre)
+  items.push([7, () => { poly([P(.1, 4.6), P(1.1, 4.6), P(1.1, 8.6), P(.1, 8.6)], '#05060a', rgba('#ffd27a', .7), 1.5);
+    for (let i = 0; i < 5; i++) line3(rgba('#8a6a4a', .9), 3, [.2, 5.0 + i * .7, -.12 * i], [1.0, 5.0 + i * .7, -.12 * i]);
+    neonLine('#ffd27a', 1.5, [1.1, 4.6, .9], [1.1, 8.6, .9]); hitPts('escalier', [P(.1, 4.6), P(1.1, 8.6, 1)]); label3(.6, 6.6, 1.3, '▼ RDC'); }]);
+  items.push([12, () => { wallSeg(8.5, 0, 8.5, 5.5, 1.0, '#3a3030', '#b98cff'); wallSeg(8.5, 6.8, 8.5, RD, 1.0, '#3a3030', '#b98cff'); }]);
+  // canapé en U ouvert vers l'écran : branches gauche et du fond, l'invité, puis la branche de devant
+  items.push([16, () => { const x = 10.6, y = 5.0, c = '#e8dcc8', l = '#ffd27a';
+    box(x, y, 0, .9, 3.6, .55, c, { line: l, id: 'canape' }); box(x, y, .55, .3, 3.6, .5, c, { line: l }); box(x + .9, y, 0, 2.4, .9, .55, c, { line: l }); box(x + .3, y, .55, 3.0, .3, .5, c, { line: l });
+    anchor('canape'); box(x + .9, y + 2.7, 0, 2.4, .9, .55, c, { line: l }); box(12.0, 6.3, 0, 1.6, 1.2, .35, '#5a3a22', { line: l }); }]);
+  if (isOn('ecran')) items.push([19.5, () => { const k = pop('ecran'); box(15.2, 4.6, 0, .5, 3.2, .5, '#141220', { line: '#ffd27a', id: 'ecran' });
+    const f = [P(15.3, 4.7, .6), P(15.3, 7.7, .6), P(15.3, 7.7, .6 + 1.7 * k), P(15.3, 4.7, .6 + 1.7 * k)]; poly(f, `hsla(${(T * 20) % 360},70%,45%,.9)`, rgba('#ffd27a', .9), 2); const c = P(15.2, 6.2, 1.4); glow(c[0], c[1], 80, '#ffd27a', .25); }]);
+  // bureau netrun (Breach) : chaise derrière (assise, invité, dossier)
+  items.push([22.5, () => { const pro = isOn('salle'), k = pro ? pop('salle') : 1;
+    box(11.0, 10.4, 0, 2.6, 1.2, .8, '#1a1830', { line: '#ffd27a', id: 'bureau' });
+    screens(pro ? [[11.05, .85], [11.9, .85], [12.75, .8]] : [[11.8, 1.0]], 10.45, .8, k, '#ffd27a'); if (pro) neuraHolo(13.4, 10.6, 1.4);
+    box(11.95, 11.75, 0, .7, .7, .45, '#2a1a3a', { line: '#b98cff' }); anchor('chaise'); box(11.95, 12.32, .45, .7, .14, .8, '#2a1a3a', { line: '#b98cff' }); }]);
+  items.push([22, () => palm(9.4, 12.2)]); items.push([14.5, () => palm(15.3, 1.0)]);
+  robot(5, 10, 2.0, 1.0);
+}
+
 // ═══════════ boucle
 function draw() {
   T = (performance.now() - t0) / 1000; hits = []; guestAt = null; ph = phases[phaseI]; A = ph.amb; N = ph.neon; robotItem = null;
@@ -416,7 +519,7 @@ function draw() {
   const bg = g.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, Math.max(W, H) * .8);
   bg.addColorStop(0, shade('#10243a', .6 + A * .6)); bg.addColorStop(1, '#03060a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const items = [];
-  ({ capsule: drawCapsule, studio: drawStudio, loft: drawLoft })[homeId](items);
+  ({ capsule: drawCapsule, studio: drawStudio, loft: drawLoft, villa: drawVilla })[homeId](items);
   if (robotItem && homeId !== 'capsule') items.push(robotItem);
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (A < .6) { g.fillStyle = `rgba(10,0,30,${(.6 - A) * .35})`; g.fillRect(0, 0, W, H); }
@@ -447,6 +550,14 @@ const INFO = {
   bar: ['Barman robot', 'Cocktails pour tes invités : affinité +2.', 'Commander'],
   koi: ['Bassin à koïs', 'Creusé dans le sol. Cyberpsychose −5 %.', 'Nourrir'],
   jardin: ['Jardin vertical', 'Un mur de verdure. Cyberpsychose −10 %.', 'Arroser'],
+  piscine: ['Piscine', 'Eau tiède face à la mer. Cyberpsychose −10 %.', 'Plonger'],
+  jacuzzi: ['Jacuzzi', 'Bulles et vue sur le Cap. Cyberpsychose −10 %.', 'S\'y glisser'],
+  sauna: ['Sauna', 'Bois de cèdre recyclé. Une bonne suée avant la veille : +40 €$.', 'Transpirer'],
+  cave: ['Cave à vins', 'Des crus d\'avant la Chute. Tes invités adorent : affinité +2.', 'Déboucher'],
+  drone: ['Drone majordome', 'Il veille sur toi. En cas de crise, tes frais de clinique baissent de 30 %.', 'Merci'],
+  ecran: ['Écran géant', 'Les flux de toute la ville en direct. Gigs +5 % d\'eddies.', 'Zapper'],
+  table_v: ['Salle à manger', 'Une table pour six, vue sur la mer.', 'S\'asseoir'],
+  dressing: ['Dressing', 'Tes tenues, rangées par quartier.', 'Fermer'],
 };
 const $ = id => document.getElementById(id), panel = $('panel');
 let pAct = null;
@@ -458,9 +569,10 @@ const guestC = () => ST && ST.guest && ST.contacts.find(c => c.id === ST.guest);
 const guestLabel = () => { const c = guestC(); return c ? c.name.split(' ')[0].replace(/[«»"]/g, '').toUpperCase() : ''; };
 function show(id) {
   if (id === 'guest') { const c = guestC(); if (c) { const a = actsHere()[actI]; toast(c.name, 'Passe la soirée chez toi' + (a ? ' et ' + a[5] : '') + '. Affinité ' + c.aff + '.', 'Lui demander de partir', () => send({ a: 'leave' })); } return; }
+  if (id === 'escalier') { vfl = vfl === 'rdc' ? 'etage' : 'rdc'; actI = -1; paint(); return; }
   const i = INFO[id]; if (!i) return; let d = i[1], btn = i[2], act = null;
   const caps = (ST && ST.caps) || {};
-  if (id === 'lit' && here()) { const b = { capsule: ['pod', 5], studio: ['capsule', 25], loft: ['lit', 60] }[homeId];
+  if (id === 'lit' && here()) { const b = { capsule: ['pod', 5], studio: ['capsule', 25], loft: ['lit', 60], villa: ['king', 100] }[homeId];
     d = isOn(b[0]) ? `Veille terminée : +${b[1]} €$ en plus.` : `Installe « ${H0.ups.find(u => u[0] === b[0])[1]} » : veille +${b[1]} €$.`;
     if (caps.sleep) { btn = 'Dormir'; act = () => send({ a: 'sleep' }); } }
   if (id === 'bureau' && here() && caps.breach) { btn = 'Breach'; act = () => send({ a: 'breach' }); }
@@ -478,6 +590,7 @@ function paint() {
   $('ey').textContent = H0.ey; $('ey').style.color = H0.col; $('ti').textContent = H0.name;
   $('sub').innerHTML = (s.mode === 'own' ? '<b>À toi</b>' : s.mode === 'rent' ? `<b>Loué · ${fmt(H0.rent)} €$/sem</b>` : `<b>${fmt(H0.rent)} €$/sem</b> · achat ${fmt(s.buy)} €$`) + ` · ${H0.m2} m²` + (H0.lv > 1 ? ` · niveau ${H0.lv}` : '');
   $('cPhase').textContent = PH[phaseI]; $('cMeteo').textContent = (METEO[meteo] || '') + (ST && ST.wend != null ? ` · jusqu'à ${ST.wend} h` : '');
+  $('cFloor').style.display = homeId === 'villa' ? '' : 'none'; $('cFloor').textContent = vfl === 'rdc' ? '▲ Monter à l\'étage' : '▼ Descendre au rez-de-chaussée';
   const inv = H0.invites;
   $('cGuest').textContent = !here() ? '' : !inv ? '♥ Trop petit pour inviter' : st.inv >= inv ? `♥ Visites du jour ${st.inv}/${inv}` : `♥ Inviter (${st.inv}/${inv})`;
   $('cGuest').classList.toggle('off', !inv || st.inv >= inv);
@@ -497,7 +610,7 @@ function paint() {
     else if (lock) bt = `<button disabled>🔒 Niveau ${H0.lv} requis</button>`;
     else bt = `<button data-a="rent">Louer · ${fmt(H0.rent)} €$/sem</button><button class="sec" data-a="buy">Acheter · ${fmt(s.buy)} €$</button>`;
     const note = s.mode === 'rent' ? `Tu loues ce logement. En l'achetant, 25 % des loyers déjà payés (${fmt(s.paid)} €$) sont déduits, et plus jamais de loyer.` : s.mode === 'own' ? 'Ce logement est à toi. Tes objets t\'attendent.' : (st.cur && hs(st.cur).mode === 'rent' ? 'Si tu changes de logement, ta location actuelle s\'arrête (tes objets restent à toi).' : 'Le loyer est prélevé chaque lundi. En achetant, 25 % des loyers déjà payés sont déduits.');
-    ag.innerHTML = `<div class="l"><b>Agence · ${H0.name}</b> · ${H0.slots} emplacement${H0.slots > 1 ? 's' : ''} (jusqu'à ${H0.slots + H0.slotPrices.length})${inv ? ` · ${inv} invité${inv > 1 ? 's' : ''}/jour` : ''}</div><div class="fx">Objets possibles : ${fx}${homeId === 'loft' ? ' · Loft : gigs +10 %' : ''}</div><div class="fx">${note}</div><div class="bt">${bt}</div>`;
+    ag.innerHTML = `<div class="l"><b>Agence · ${H0.name}</b> · ${H0.slots} emplacement${H0.slots > 1 ? 's' : ''} (jusqu'à ${H0.slots + H0.slotPrices.length})${inv ? ` · ${inv} invité${inv > 1 ? 's' : ''}/jour` : ''}</div><div class="fx">Objets possibles : ${fx}${homeId === 'loft' ? ' · Loft : gigs +10 %' : homeId === 'villa' ? ' · Villa : gigs +15 %, deux niveaux' : ''}</div><div class="fx">${note}</div><div class="bt">${bt}</div>`;
   }
   const used = usedOf(homeId), max = H0.slots + H0.slotPrices.length, next = H0.slotPrices[s.extra];
   $('slots').innerHTML = `EMPLACEMENTS ${used}/${slotsOf(homeId)} · MAX ${max} &nbsp;·&nbsp; <span style="color:#ffb84d">${fmt(st.eddies)} €$</span>`;
@@ -522,6 +635,7 @@ $('bot').onclick = e => { if (e.target.closest('[data-slot]')) { send({ a: 'slot
   send({ a: 'obj', h: homeId, k }); };
 // aperçu hors jeu seulement : dans l'appli et le site, l'heure et la météo sont celles de la carte (changent toutes les 3 h)
 if (!window.CD) { $('cPhase').onclick = () => { phaseI = (phaseI + 1) % 3; paint(); }; $('cMeteo').onclick = () => { meteo = (meteo + 1) % 5; paint(); }; }
+$('cFloor').onclick = () => show('escalier');
 $('cGuest').onclick = () => { const st = ST; if (!st || !here()) return;
   if (!H0.invites) { toast('Pas de place', `Dans ${H0.m2} m², tu ne peux recevoir personne. Il faudra un logement plus grand.`); return; }
   if (st.inv >= H0.invites) { toast('Assez de visites', 'Reviens demain pour inviter quelqu\'un d\'autre.'); return; }

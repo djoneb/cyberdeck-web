@@ -70,7 +70,7 @@ export function city(view, ctx, tab = 'map') {
     // saison 4 : sans logement, un bandeau sous la carte mène à l'agence (l'onglet « Chez toi » apparaît ensuite)
     if (tab === 'map' && !Ho.cur()) {
       const m = body.querySelector('.map'), b = document.createElement('div'); b.className = 'homeban';
-      b.innerHTML = `<span class="hi">⌂</span><div><b>TROUVER UN TOIT</b><span>Agence : capsule dès 60 €$/sem, studio, loft. Loue ou achète, et l'onglet « Chez toi » s'ouvre.</span></div><span class="hi">›</span>`;
+      b.innerHTML = `<span class="hi">⌂</span><div><b>TROUVER UN TOIT</b><span>Agence : capsule dès 60 €$/sem, studio, loft, villa. Loue ou achète, et l'onglet « Chez toi » s'ouvre.</span></div><span class="hi">›</span>`;
       b.onclick = () => openHome(back, true); if (m) m.after(b);
     }
   }
