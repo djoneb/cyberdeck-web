@@ -69,6 +69,8 @@ export function tick() {
   return n > 0 ? `Loyer de ${h.name} prélevé : ${fmt(h.rent * n)} €$.` : null;
 }
 
+/** Loyer en retard sur le logement loué où l'on vit : on ne peut ni partir ni acheter avant de le régler. */
+const rentLate = () => !!cur() && mode(cur()) === 'rent' && due() > 0;
 function leaveRental() { const c = cur(); if (c && mode(c) === 'rent') S.setS(B9, 'home_mode_' + c, ''); }
 
 /** Action venue de la scène ({a, h, k, c}). Renvoie le message à afficher. */
@@ -82,7 +84,7 @@ function act0(j) {
       if (!h) return 'Logement inconnu.';
       if (lv < h.level) return `Il faut le niveau ${h.level} pour louer ${h.name}.`;
       if (mode(h.id)) return 'Tu as déjà ce logement.';
-      if (cur() && mode(cur()) === 'rent' && due() > 0) return "Règle d'abord le loyer en retard.";
+      if (rentLate()) return "Règle d'abord le loyer en retard.";
       if (!spend(h.rent)) return `Il te faut ${fmt(h.rent)} €$ pour la première semaine.`;
       leaveRental();
       S.setS(B9, 'home_mode_' + h.id, 'rent'); S.setS(B9, 'home_cur', h.id); S.setI(B9, 'home_paid_' + h.id, paid(h.id) + h.rent);
@@ -93,7 +95,7 @@ function act0(j) {
       if (!h) return 'Logement inconnu.';
       if (lv < h.level) return `Il faut le niveau ${h.level} pour acheter ${h.name}.`;
       if (mode(h.id) === 'own') return 'Ce logement est déjà à toi.';
-      if (mode(h.id) === 'rent' && due() > 0) return "Règle d'abord le loyer en retard.";
+      if (rentLate()) return "Règle d'abord le loyer en retard.";
       const price = buyPrice(h);
       if (!spend(price)) return `Il te faut ${fmt(price)} €$ pour acheter ${h.name}.`;
       if (cur() !== h.id) leaveRental();
@@ -104,6 +106,7 @@ function act0(j) {
       if (!h) return 'Logement inconnu.';
       if (mode(h.id) !== 'own') return "Tu dois d'abord louer ou acheter ce logement.";
       if (cur() === h.id) return 'Tu vis déjà ici.';
+      if (rentLate()) return "Règle d'abord le loyer en retard.";
       leaveRental(); S.setS(B9, 'home_cur', h.id); S.setI(B9, 'home_due', 0);
       return `Tu emménages à nouveau : ${h.name}.`;
     }
@@ -143,7 +146,7 @@ function act0(j) {
       const who = CONTACTS.find(x => x.id === j.c); if (!who) return 'Contact inconnu.';
       const gain = 3 + (has('vinyle') || has('bar') ? 2 : 0);
       S.setI(HP, 'aff_' + who.id, Math.max(0, Math.min(100, affinity(who.id) + gain)));
-      S.setI(B9, 'home_inv_' + today(), invitesToday() + 1); S.setSet(B9, 'home_guests', [...guests(), who.id]); S.setS(B9, 'home_guest_' + today(), who.id);
+      S.setI(B9, 'home_inv_' + today(), invitesToday() + 1); S.setSet(B9, 'home_guests', [...new Set([...guests(), who.id])]); S.setS(B9, 'home_guest_' + today(), who.id);
       return `${who.name} passe la soirée chez toi. Affinité +${gain}.`;
     }
   }
