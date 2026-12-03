@@ -33,6 +33,8 @@ export const installed = (id) => S.get(B9, 'home_on_' + id, []);
 export const guests = () => S.get(B9, 'home_guests', []);
 export const invitesToday = () => S.get(B9, 'home_inv_' + today(), 0);
 export const guestToday = () => S.get(B9, 'home_guest_' + today(), '');
+/** Contacts déjà venus aujourd'hui (chacun ne vient qu'une fois par jour). */
+export const seenToday = () => S.get(B9, 'home_seen_' + today(), []);
 export const slots = (h) => h.slots + extra(h.id);
 export const buyPrice = (h) => Math.max(Math.floor(h.price / 2), h.price - Math.floor(paid(h.id) / 4));
 export const installedTotal = () => HOMES.reduce((n, h) => n + installed(h.id).length, 0);
@@ -144,10 +146,19 @@ function act0(j) {
       if (!c.invites) return `Dans ${c.m2} m², tu ne peux recevoir personne. Il faudra un logement plus grand.`;
       if (invitesToday() >= c.invites) return 'Assez de visites pour aujourd\'hui. Reviens demain.';
       const who = CONTACTS.find(x => x.id === j.c); if (!who) return 'Contact inconnu.';
+      if (seenToday().includes(who.id)) return `${who.name} t'a déjà rendu visite aujourd'hui. Reviens demain.`;
       const gain = 3 + (has('vinyle') || has('bar') ? 2 : 0);
       S.setI(HP, 'aff_' + who.id, Math.max(0, Math.min(100, affinity(who.id) + gain)));
       S.setI(B9, 'home_inv_' + today(), invitesToday() + 1); S.setSet(B9, 'home_guests', [...new Set([...guests(), who.id])]); S.setS(B9, 'home_guest_' + today(), who.id);
+      S.setSet(B9, 'home_seen_' + today(), [...new Set([...seenToday(), who.id])]);
       return `${who.name} passe la soirée chez toi. Affinité +${gain}.`;
+    }
+    // l'invité s'en va plus tôt : sa place se libère pour quelqu'un d'autre (il ne revient pas aujourd'hui)
+    case 'leave': {
+      const id = guestToday(); if (!id) return "Personne n'est chez toi.";
+      const who = CONTACTS.find(x => x.id === id);
+      S.setS(B9, 'home_guest_' + today(), ''); S.setI(B9, 'home_inv_' + today(), Math.max(0, invitesToday() - 1));
+      return `${who ? who.name : id} s'en va. Tu peux inviter quelqu'un d'autre.`;
     }
   }
   return '';

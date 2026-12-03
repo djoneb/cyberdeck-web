@@ -176,18 +176,22 @@ function person(x, y, z, label, col, skin, id, pose = 'stand', what = '') {
 const GENRE = { vasko: 'h', ferrant: 'h', okoro: 'h', kenji: 'h', rook: 'h', tib: 'h', mira: 'f', lou: 'f', veuve: 'f', pixie: 'f', ivana: 'f', vex: 'f', selin: 'f', margaux: 'f', sora: 'r' };
 const GCOL = { h: '#4fa8ff', f: '#e07cff', r: '#7cf29a' }, SKINS = ['#c89a70', '#a87858', '#e0b48c', '#7a5238', '#d8a880'];
 const genre = id => GENRE[id] || 'h';
-// activités possibles par logement : [clé de profondeur, x, y, z, pose, texte]
+// activités possibles par logement : [clé de profondeur, x, y, z, pose, texte, objet nécessaire]
+// sans objet : meuble de base du logement (lit, bureau, canapé, cuisine) ; avec objet : seulement s'il est installé
 const ACTS = {
   studio: [[9, 4.4, 4.5, 0, 'stand', 'danse sur le tapis'], [5.25, 5.15, 2.05, .45, 'sit', 'sur ton ordinateur'],
-    [5.45, .7, 5.3, () => isOn('capsule') ? .77 : .4, 'lie', 'fait la sieste'], [1.3, 1.7, 1.35, 0, 'stand', 'fouille tes vinyles']],
-  loft: [[9.6, 2.95, 6.1, .55, 'sit', 'sur le canapé'], [7.9, 8.15, 2.15, .5, 'sit', 'sur ta station'],
+    [5.45, .7, 5.3, () => isOn('capsule') ? .77 : .4, 'lie', 'fait la sieste'], [1.3, 1.7, 1.35, 0, 'stand', 'écoute tes vinyles', 'vinyle'],
+    [7.0, 5.7, 3.9, 0, 'stand', "regarde l'aquarium", 'aqua'], [2.6, 1.1, 2.2, 0, 'stand', 'arrose la plante', 'plante']],
+  loft: [[9.6, 2.95, 6.1, .55, 'sit', 'sur le canapé'], [7.9, 8.15, 2.15, .5, 'sit', 'sur ton ordinateur'],
     [1.55, .8, 1.6, () => .92 + (isOn('lit') ? .35 + .08 * Math.sin(T * 1.5) : 0), 'lie', 'fait la sieste'], [10.6, 8.2, 6.45, 0, 'stand', 'à la cuisine'],
-    [12.5, 6.2, 6.8, 0, 'stand', 'devant la table holo']],
+    [12.5, 6.2, 6.8, 0, 'stand', 'devant la table holo', 'table'], [10.7, 9.8, 5.5, 0, 'stand', 'boit un verre au bar', 'bar'],
+    [8.4, 6.6, 3.9, 0, 'stand', 'regarde les koïs', 'koi'], [3.0, .7, 3.25, 0, 'stand', 'arrose le jardin', 'jardin']],
 };
+const actsHere = () => (ACTS[homeId] || []).filter(a => !a[6] || isOn(a[6]));
 let actI = -1;
 function guestItem(items) {
   const c = guestC(); if (!c || !ACTS[homeId]) return;
-  const list = ACTS[homeId], seed = [...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0), i = (Math.floor(T / 12) + seed) % list.length;
+  const list = actsHere(), seed = [...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0), i = (Math.floor(T / 12) + seed) % list.length;
   if (i !== actI) { if (actI >= 0) born.guest = performance.now(); actI = i; }
   const [key, x, y, z, pose, what] = list[i], col = GCOL[genre(c.id)], skin = genre(c.id) === 'r' ? '#b8c4d0' : SKINS[seed % SKINS.length];
   items.push([key, () => person(x, y, typeof z === 'function' ? z() : z, guestLabel(), col, skin, 'guest', pose, what)]);
@@ -449,7 +453,7 @@ function setView(v) { view = v; const l = listed(); if (!l.length && v === 'agen
 const guestC = () => ST && ST.guest && ST.contacts.find(c => c.id === ST.guest);
 const guestLabel = () => { const c = guestC(); return c ? c.name.split(' ')[0].replace(/[«»"]/g, '').toUpperCase() : ''; };
 function show(id) {
-  if (id === 'guest') { const c = guestC(); if (c) { const a = (ACTS[homeId] || [])[actI]; toast(c.name, 'Passe la soirée chez toi' + (a ? ' et ' + a[5] : '') + '. Affinité ' + c.aff + '.'); } return; }
+  if (id === 'guest') { const c = guestC(); if (c) { const a = actsHere()[actI]; toast(c.name, 'Passe la soirée chez toi' + (a ? ' et ' + a[5] : '') + '. Affinité ' + c.aff + '.', 'Lui demander de partir', () => send({ a: 'leave' })); } return; }
   const i = INFO[id]; if (!i) return; let d = i[1], btn = i[2], act = null;
   const caps = (ST && ST.caps) || {};
   if (id === 'lit' && here()) { const b = { capsule: ['pod', 5], studio: ['capsule', 25], loft: ['lit', 60] }[homeId];
