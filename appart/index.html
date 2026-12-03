@@ -189,6 +189,7 @@ const ACTS = {
 };
 const actsHere = () => (ACTS[homeId] || []).filter(a => !a[6] || isOn(a[6]));
 let actI = -1, guestAt = null;
+// meubles qui dessinent eux-mêmes l'invité : 'chaise' (entre l'assise et le dossier), 'lit' (sur le matelas, sous le cadre)
 const anchor = at => { if (guestAt && guestAt.at === at) guestAt.fn(); };
 function guestItem(items) {
   const c = guestC(); if (!c || !ACTS[homeId]) return;
