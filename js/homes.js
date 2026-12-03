@@ -1,0 +1,161 @@
+// Saison 4 : logements (« Chez toi »). Mêmes règles que l'appli (data/Homes.kt), même sauvegarde (cyberdeck_b9, clés home_*).
+import * as S from './save.js';
+import { today, epochDay } from './krand.js';
+import { CONTACTS } from './gamedata.js';
+
+const B9 = 'cyberdeck_b9', HP = 'cyberdeck_holophone';
+const H = (id, name, rent, price, m2, level, slots, slotPrices, invites, objs) => ({ id, name, rent, price, m2, level, slots, slotPrices, invites, objs: objs.map(([id, name, fx, price]) => ({ id, name, fx, price })) });
+export const HOMES = [
+  H('capsule', 'Capsule des Docks', 60, 1200, 9, 1, 1, [150, 300], 0, [
+    ['pod', 'Pod de sommeil', 'Veille +5 €$', 120], ['radio', 'Radio pirate', "Gigs +5 % d'eddies", 80], ['chauffe', 'Radiateur bricolé', 'Cyberpsychose −5 %', 100]]),
+  H('studio', 'Studio néon', 150, 4000, 24, 8, 2, [250, 500, 900], 1, [
+    ['capsule', 'Lit capsule', 'Veille +25 €$', 400], ['netrun', 'Station netrun', 'Breach +10 s', 600], ['plante', 'Plante hydro', 'Cyberpsychose −5 %', 150],
+    ['vinyle', 'Chaîne vinyle', 'Invités : affinité +2', 250], ['aqua', 'Aquarium holo', "Gigs +5 % d'eddies", 350], ['coffre', 'Coffre-fort', 'Crise : frais −20 %', 300]]),
+  H('loft', 'Loft de Chromeville', 350, 12000, 70, 22, 4, [600, 1000, 1600, 2400], 2, [
+    ['lit', 'Lit flottant', 'Veille +60 €$', 1200], ['station', 'Station netrun pro', 'Breach +20 s', 1500], ['table', 'Table holo', "Gigs +5 % d'eddies", 900],
+    ['bar', 'Barman robot', 'Invités : affinité +2', 700], ['koi', 'Bassin à koïs', 'Cyberpsychose −5 %', 1100], ['jardin', 'Jardin vertical', 'Cyberpsychose −10 %', 600]]),
+];
+/** Contacts de la saison 4 : pas encore de cartes holo pour eux. */
+export const S4_CONTACTS = ['tib', 'selin', 'margaux'];
+export const byId = (id) => HOMES.find(h => h.id === id) || null;
+const fmt = (n) => n.toLocaleString('fr-FR');
+const level = () => Math.floor(Math.sqrt(S.xp() / 5)) + 1;
+/** Semaine en cours (commence le lundi). */
+export const week = (d = epochDay()) => Math.floor((d + 3) / 7);
+
+export const cur = () => S.get(B9, 'home_cur', '');
+export const mode = (id) => S.get(B9, 'home_mode_' + id, '');
+export const paid = (id) => S.get(B9, 'home_paid_' + id, 0);
+export const due = () => S.get(B9, 'home_due', 0);
+export const extra = (id) => S.get(B9, 'home_extra_' + id, 0);
+export const owned = () => S.get(B9, 'home_own', []);
+export const installed = (id) => S.get(B9, 'home_on_' + id, []);
+export const guests = () => S.get(B9, 'home_guests', []);
+export const invitesToday = () => S.get(B9, 'home_inv_' + today(), 0);
+export const guestToday = () => S.get(B9, 'home_guest_' + today(), '');
+export const slots = (h) => h.slots + extra(h.id);
+export const buyPrice = (h) => Math.max(Math.floor(h.price / 2), h.price - Math.floor(paid(h.id) / 4));
+export const installedTotal = () => HOMES.reduce((n, h) => n + installed(h.id).length, 0);
+export const ownsAny = () => HOMES.some(h => mode(h.id) === 'own');
+
+/** Logement où l'on vit, avec ses avantages (null si aucun, ou loyer impayé depuis 2 semaines). */
+export function active() { const h = byId(cur()); return h && due() < 2 ? h : null; }
+const has = (o) => { const h = active(); return !!h && installed(h.id).includes(o); };
+
+// ── Avantages
+export const veilleBonus = () => (has('pod') ? 5 : 0) + (has('capsule') ? 25 : 0) + (has('lit') ? 60 : 0);
+export const breachBonus = () => (has('netrun') ? 10 : 0) + (has('station') ? 20 : 0);
+export const psychoCut = () => [['chauffe', 5], ['plante', 5], ['koi', 5], ['jardin', 10]].reduce((n, [o, v]) => n + (has(o) ? v : 0), 0);
+export const gigPct = () => ['radio', 'aqua', 'table'].filter(has).length * 5 + (active()?.id === 'loft' ? 10 : 0);
+export const crisisCut = () => has('coffre') ? 20 : 0;
+
+function spend(n) { if (S.eddies() < n) return false; S.setI('cyberdeck_b5', 'eddies', S.eddies() - n); return true; }
+const affinity = (id) => S.get(HP, 'aff_' + id, 0);
+
+/** Prélève les loyers des semaines écoulées. Renvoie un message (ou null). */
+export function tick() {
+  const h = byId(cur()); if (!h || mode(h.id) !== 'rent') return null;
+  const now = week(); let last = S.get(B9, 'home_week', now);
+  if (last >= now) return null;
+  let d = due(), n = 0, p = paid(h.id);
+  while (last < now) { last++; if (spend(h.rent)) { n++; p += h.rent; } else d++; }
+  S.setL(B9, 'home_week', now); S.setI(B9, 'home_due', d); S.setI(B9, 'home_paid_' + h.id, p);
+  if (d >= 4) {
+    S.setS(B9, 'home_cur', ''); S.setS(B9, 'home_mode_' + h.id, ''); S.setI(B9, 'home_due', 0); S.persist();
+    return `${h.name} : 4 semaines de loyer impayées. Le propriétaire a changé la serrure. Tes objets sont au garde-meuble.`;
+  }
+  S.persist();
+  if (d > 0) return `${h.name} : loyer impayé (${d} semaine${d > 1 ? 's' : ''}). Règle-le chez toi` + (d >= 2 ? ' : avantages suspendus.' : '.');
+  return n > 0 ? `Loyer de ${h.name} prélevé : ${fmt(h.rent * n)} €$.` : null;
+}
+
+function leaveRental() { const c = cur(); if (c && mode(c) === 'rent') S.setS(B9, 'home_mode_' + c, ''); }
+
+/** Action venue de la scène ({a, h, k, c}). Renvoie le message à afficher. */
+export function act(j) {
+  const r = act0(j); S.persist(); return r;
+}
+function act0(j) {
+  const h = byId(j.h) || byId(cur()), lv = level();
+  switch (j.a) {
+    case 'rent': {
+      if (!h) return 'Logement inconnu.';
+      if (lv < h.level) return `Il faut le niveau ${h.level} pour louer ${h.name}.`;
+      if (mode(h.id)) return 'Tu as déjà ce logement.';
+      if (cur() && mode(cur()) === 'rent' && due() > 0) return "Règle d'abord le loyer en retard.";
+      if (!spend(h.rent)) return `Il te faut ${fmt(h.rent)} €$ pour la première semaine.`;
+      leaveRental();
+      S.setS(B9, 'home_mode_' + h.id, 'rent'); S.setS(B9, 'home_cur', h.id); S.setI(B9, 'home_paid_' + h.id, paid(h.id) + h.rent);
+      S.setL(B9, 'home_week', week()); S.setI(B9, 'home_due', 0);
+      return `Bienvenue chez toi : ${h.name}. Première semaine payée (${fmt(h.rent)} €$), puis prélèvement chaque lundi.`;
+    }
+    case 'buy': {
+      if (!h) return 'Logement inconnu.';
+      if (lv < h.level) return `Il faut le niveau ${h.level} pour acheter ${h.name}.`;
+      if (mode(h.id) === 'own') return 'Ce logement est déjà à toi.';
+      if (mode(h.id) === 'rent' && due() > 0) return "Règle d'abord le loyer en retard.";
+      const price = buyPrice(h);
+      if (!spend(price)) return `Il te faut ${fmt(price)} €$ pour acheter ${h.name}.`;
+      if (cur() !== h.id) leaveRental();
+      S.setS(B9, 'home_mode_' + h.id, 'own'); S.setS(B9, 'home_cur', h.id); S.setI(B9, 'home_due', 0);
+      return `${h.name} est à toi. Plus de loyer, jamais.`;
+    }
+    case 'move': {
+      if (!h) return 'Logement inconnu.';
+      if (mode(h.id) !== 'own') return "Tu dois d'abord louer ou acheter ce logement.";
+      if (cur() === h.id) return 'Tu vis déjà ici.';
+      leaveRental(); S.setS(B9, 'home_cur', h.id); S.setI(B9, 'home_due', 0);
+      return `Tu emménages à nouveau : ${h.name}.`;
+    }
+    case 'pay': {
+      const c = byId(cur()); if (!c) return 'Aucun loyer à régler.';
+      const n = due() * c.rent; if (!n) return 'Aucun loyer en retard.';
+      if (!spend(n)) return `Il te faut ${fmt(n)} €$ pour régler le retard.`;
+      S.setI(B9, 'home_due', 0); S.setI(B9, 'home_paid_' + c.id, paid(c.id) + n);
+      return `Loyer réglé (${fmt(n)} €$). Le propriétaire te sourit à nouveau.`;
+    }
+    case 'slot': {
+      if (!h) return 'Logement inconnu.';
+      if (!mode(h.id)) return "Loue ou achète ce logement d'abord.";
+      const price = h.slotPrices[extra(h.id)]; if (price == null) return `${h.name} a déjà tous ses emplacements.`;
+      if (!spend(price)) return `Il te faut ${fmt(price)} €$ pour un emplacement de plus.`;
+      S.setI(B9, 'home_extra_' + h.id, extra(h.id) + 1);
+      return `Emplacement ajouté : ${h.name} en a maintenant ${slots(h)}. Tib a fixé de nouvelles étagères.`;
+    }
+    case 'obj': {
+      if (!h) return 'Logement inconnu.';
+      const o = h.objs.find(x => x.id === j.k); if (!o) return 'Objet inconnu.';
+      if (!mode(h.id)) return "Loue ou achète ce logement d'abord.";
+      const on = installed(h.id);
+      if (on.includes(o.id)) { S.setSet(B9, 'home_on_' + h.id, on.filter(x => x !== o.id)); return `${o.name} : rangé au garde-meuble. Tu peux le réinstaller gratuitement.`; }
+      if (on.length >= slots(h)) { const next = h.slotPrices[extra(h.id)];
+        return next == null ? `${h.name} est plein. Range un objet ou déménage.` : `Tous tes emplacements sont pris. Un emplacement de plus coûte ${fmt(next)} €$.`; }
+      const first = !owned().includes(o.id);
+      if (first && !spend(o.price)) return `${o.name} coûte ${fmt(o.price)} €$.`;
+      if (first) S.setSet(B9, 'home_own', [...owned(), o.id]);
+      S.setSet(B9, 'home_on_' + h.id, [...on, o.id]);
+      return first ? `${o.name} installé : ${o.fx}.` : `${o.name} réinstallé.`;
+    }
+    case 'invite': {
+      const c = active(); if (!c) return "Il te faut un logement (et un loyer à jour) pour inviter quelqu'un.";
+      if (!c.invites) return `Dans ${c.m2} m², tu ne peux recevoir personne. Il faudra un logement plus grand.`;
+      if (invitesToday() >= c.invites) return 'Assez de visites pour aujourd\'hui. Reviens demain.';
+      const who = CONTACTS.find(x => x.id === j.c); if (!who) return 'Contact inconnu.';
+      const gain = 3 + (has('vinyle') || has('bar') ? 2 : 0);
+      S.setI(HP, 'aff_' + who.id, Math.max(0, Math.min(100, affinity(who.id) + gain)));
+      S.setI(B9, 'home_inv_' + today(), invitesToday() + 1); S.setSet(B9, 'home_guests', [...guests(), who.id]); S.setS(B9, 'home_guest_' + today(), who.id);
+      return `${who.name} passe la soirée chez toi. Affinité +${gain}.`;
+    }
+  }
+  return '';
+}
+
+/** État complet envoyé à la scène (même format que l'appli). */
+export function state(phase, weather) {
+  return {
+    eddies: S.eddies(), level: level(), cur: cur(), due: due(), own: owned(),
+    homes: HOMES.map(h => ({ id: h.id, mode: mode(h.id), extra: extra(h.id), on: installed(h.id), paid: paid(h.id), buy: buyPrice(h) })),
+    contacts: CONTACTS.map(c => ({ id: c.id, name: c.name, aff: affinity(c.id) })).sort((a, b) => b.aff - a.aff),
+    inv: invitesToday(), guest: guestToday(), guests: guests().length, phase, weather, caps: { sleep: false, breach: false },
+  };
+}

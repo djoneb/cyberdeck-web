@@ -9,6 +9,8 @@ class P:
             else: return
     def expr(s):
         a=s.atom(); s.ws()
+        while isinstance(a,str) and s.t.startswith('+',s.i):   # "a" + gameText(…) + "b"
+            s.i+=1; s.ws(); a+=s.atom(); s.ws()
         if re.match(r'to\b',s.t[s.i:]): s.i+=2; b=s.expr(); return ('pair',a,b)
         return a
     def atom(s):
@@ -28,6 +30,7 @@ class P:
                 if t.startswith('+',k):
                     s.i=k+1; s.ws()
                     if t[s.i]=='"': w,s.i=lit(s.i); v+=w; continue
+                    if t.startswith('gameText(',s.i): v+=s.atom(); continue
                     s.i=k
                 break
             return v
@@ -48,6 +51,7 @@ class P:
                 if m2: s.i+=len(m2.group())
                 v=s.expr(); args.append(('named',m2.group(1),v) if m2 else v); s.ws()
                 if t[s.i]==',': s.i+=1
+            if name=='gameText': return args[0]   # textes du launcher (le site n'a pas de planque)
             if name in('listOf','setOf'): return args
             if name=='mapOf': return {k:v for _,k,v in args}
             return (name,args)
@@ -88,7 +92,7 @@ dlines=grab('Batch6.kt','private val DATE_LINES = ')
 gifts=[obj(d,['id','name','desc']) for d in grab('Batch6.kt','val GIFTS = ')]
 items=[obj(d,['id','name','desc','price','consumable','kind']) for d in grab('Batch5.kt','object Eddies {\n    val ITEMS = ')]
 for it in items: it.setdefault('consumable',False); it.setdefault('kind','look')
-achievements=[obj(a,['id','title','desc']) for a in grab('Achievements.kt','val ALL = ')]
+achievements=[obj(a,['id','title','desc']) for a in grab('Achievements.kt','val EVERY = ')]
 secrets_list=[obj(a,['id','title','hint','reveal']) for a in grab('Batch7.kt','object Secrets {\n    val ALL = ')]
 challenges=[obj(a,['id','text','goal']) for a in grab('Batch7.kt','object WeeklyChallenges {\n    val POOL = ')]
 cityevents=[obj(a,['id','name','desc','task','event','xp','color']) for a in grab('Batch6.kt','object CityEvents {\n    val ALL = ')]

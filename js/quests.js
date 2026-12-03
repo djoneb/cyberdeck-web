@@ -52,7 +52,7 @@ export const storyUnlocked = () => S.get('cyberdeck_b5', 'story', 1);
 
 // ── Cartes holographiques (bronze 30, argent 60, or 90 d'affinité)
 export const TIERS = [30, 60, 90], TIER_NAMES = ['BRONZE', 'ARGENT', 'OR'];
-export const cards = () => CONTACTS.flatMap(c => [1, 2, 3].map(t => ({ c, tier: t, id: `${c.id}_${t}` })));
+export const cards = () => CONTACTS.filter(c => !['tib', 'selin', 'margaux'].includes(c.id)).flatMap(c => [1, 2, 3].map(t => ({ c, tier: t, id: `${c.id}_${t}` })));
 export const cardOwned = (id) => S.get(B7, 'card_' + id, false);
 export function checkCards() {
   const fresh = cards().filter(k => !cardOwned(k.id) && S.get('cyberdeck_holophone', 'aff_' + k.c.id, 0) >= TIERS[k.tier - 1]);

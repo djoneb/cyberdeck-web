@@ -4,6 +4,7 @@ import * as Wd from './world.js';
 import { RInt, hashCode } from './krand.js';
 import { portraitCanvas } from './portrait.js';
 import { DOSSIERS } from './gamedata.js';
+import { openHome } from './homeui.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>');
 const C = { red: '#e8505b', cyan: '#6ff3f0', amber: '#f6b35c', green: '#7cf29a', dim: '#7f9aa2', primary: '#ff3b4e' };
@@ -57,10 +58,11 @@ export function city(view, ctx, tab = 'map') {
     stop();
     const running = Wd.active().length;
     view.innerHTML = `<div class="citypage"><div class="cityhead"><div><div class="mono dim small">NEO-BXL // SORTIR</div><h1 class="glitch" style="color:var(--primary)">LA VILLE</h1></div>
-      <span class="mono" style="color:var(--amber)">${S.eddies()} €$</span></div>
+      <span class="mono" style="color:var(--amber)">${S.eddies()} €$</span><button class="btn homebtn" id="homeBtn">⌂ CHEZ TOI</button></div>
       <div class="tabs"><button class="${tab === 'map' ? 'on' : ''}" data-t="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg> CARTE</button><button class="${tab === 'exp' ? 'on' : ''}" data-t="exp">⌖ EXPÉDITIONS${running ? ' · ' + running : ''}</button></div>
       <div id="cbody"></div></div>`;
     view.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    view.querySelector('#homeBtn').onclick = () => openHome(() => { ctx.changed && ctx.changed(); });
     const body = view.querySelector('#cbody');
     if (tab === 'exp') expeditions(body); else map(body);
   }

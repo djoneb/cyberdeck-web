@@ -3,6 +3,7 @@ import * as S from './save.js';
 import { R, hashCode, today, epochDay } from './krand.js';
 import * as Q from './quests.js';
 import { weather } from './world.js';
+import { psychoCut, crisisCut } from './homes.js';
 import { CONTACTS, SMS_LINES, SECRETS, CONVOS, DATE_PLACES, BOND_TITLES, DATE_LINES, GIFTS_R, CHROMES, ITEMS } from './gamedata.js';
 export { SECRETS, CONVOS, DATE_PLACES, CHROMES, ITEMS };
 
@@ -211,12 +212,13 @@ export const PSY_STAGES = ['STABLE', 'TENSION', 'INSTABLE', 'CRITIQUE'];
 export function psyTick(now = Date.now()) {
   const at = S.get(B6, 'psyAt', 0); let lv = psyLevel(); const over = overcharged();
   if (!at || (!over && lv === 0)) { S.setL(B6, 'psyAt', now); return null; }
-  const step = Math.floor(3600000 / (over ? (weather() === 4 ? 80 : 40) : 60)), n = Math.floor((now - at) / step);
+  // logement (saison 4) : la montée est ralentie de quelques %
+  const step = over ? Math.floor(360000000 / ((weather() === 4 ? 80 : 40) * (100 - psychoCut()))) : Math.floor(3600000 / 60), n = Math.floor((now - at) / step);
   if (n <= 0) return null;
   lv = over ? Math.min(1000, lv + n) : Math.max(0, lv - n);
   S.setI(B6, 'psy', lv); S.setL(B6, 'psyAt', (lv === 0 || lv === 1000) ? now : at + n * step);
   if (over && lv >= 1000) {
-    const fee = Math.min(500, Math.floor(S.eddies() / 10));
+    const fee = Math.floor(Math.min(500, Math.floor(S.eddies() / 10)) * (100 - crisisCut()) / 100);
     S.setI(B5, 'eddies', S.eddies() - fee); { const t = new Date(), k = `jc_${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; S.setI('cyberdeck_b9', k, S.get('cyberdeck_b9', k, 0) + 1); }
     S.setS(B6, 'chrome', ''); S.setI(B6, 'psy', 400); S.setL(B6, 'psyAt', now); S.setL(B6, 'psyBan', now + 864e5);
     S.setI(B6, 'psyCrises', S.get(B6, 'psyCrises', 0) + 1); S.persist();

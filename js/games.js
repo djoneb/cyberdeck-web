@@ -4,6 +4,7 @@ import * as Wd from './world.js';
 import { R, today, epochDay } from './krand.js';
 import { itemActive, chromeActive } from './social.js';
 import * as Q from './quests.js';
+import { breachBonus } from './homes.js';
 
 export const GAMES = [
   ['breach', '⌗', 'Breach', 'matrice de codes', '+25 XP', 'var(--primary)'],
@@ -77,7 +78,7 @@ export function openGame(id, ctx) {
 function breach(body, api, again) {
   const CODES = ['1C', 'BD', '55', 'E9', '7A', 'FF'], N = 5, BUF = 6;
   // Puce Kairos (marché noir) +15 s, Accélérateur réflexe (cyberware) +10 s
-  const LIMIT = 45 + (itemActive('kairos') ? 15 : 0) + (chromeActive('reflex') ? 10 : 0) - (Wd.weather() === 2 ? 5 : 0);
+  const LIMIT = 45 + (itemActive('kairos') ? 15 : 0) + (chromeActive('reflex') ? 10 : 0) + breachBonus() - (Wd.weather() === 2 ? 5 : 0);
   const grid = [...Array(N)].map(() => [...Array(N)].map(() => CODES[rnd(6)]));
   const path = []; let row = 0, col = rnd(N); path.push([row, col]); let vert = true;
   while (path.length < BUF) {

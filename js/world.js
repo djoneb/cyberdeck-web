@@ -3,6 +3,7 @@ import * as S from './save.js';
 import { R, KRandom, hashCode, today, epochDay } from './krand.js';
 import { chromeActive, itemActive } from './social.js';
 import * as Q from './quests.js';
+import * as Ho from './homes.js';
 import { CONTACTS, GIGS, EXPEDITIONS, RUNNER_NAMES, PLACES, STRANGERS, DISTRICTS, SPOTS, EXP_EVENTS, CHAINS, CHAIN_NEED, STORIES, ZONES, ZONE_PLACES, ZONE_SPOTS } from './gamedata.js';
 
 export { CONTACTS, PLACES, DISTRICTS, SPOTS, CHAINS, CHAIN_NEED, ZONES, ZONE_PLACES };
@@ -50,7 +51,7 @@ export function claimGig(c, g) {
   const xp = Math.floor(g.xp * bonus(aff) * (chromeActive('synapse') ? 1.2 : 1));
   const plus = chromeActive('empathy') ? 11 : 8, vip = itemActive('vip_pass');
   setGigState(c.id, 'claimed'); addAffinity(c.id, plus);
-  S.addXp(xp); const cash = Math.floor(Math.floor(vip ? g.xp / 2 : g.xp / 3) * (chromeActive('wallet') ? 1.25 : 1)); S.addEddies(cash);
+  S.addXp(xp); const cash = Math.floor(Math.floor(Math.floor(vip ? g.xp / 2 : g.xp / 3) * (chromeActive('wallet') ? 1.25 : 1)) * (100 + Ho.gigPct()) / 100); S.addEddies(cash);
   if (vip && c.id === 'lou') addAffinity(c.id, 4);
   Q.challenge('gig'); logBump('g');
   return `+${xp} XP · +${cash} €$ · affinité +${plus}`;

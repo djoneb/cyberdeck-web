@@ -11,6 +11,7 @@ import * as So from './social.js';
 import { cyberware, market, PALETTES, WEB_THEME_KEY } from './market.js';
 import { quetes, succes } from './questsui.js';
 import * as Q from './quests.js';
+import * as Ho from './homes.js';
 import { cartes, checkCards, cardCount, cardTotal } from './cardsui.js';
 import { openShare } from './sharecard.js';
 import * as Sync from './sync.js';
@@ -260,6 +261,9 @@ function datePopup(d) {
 setInterval(() => { if (!S.hasSave()) return; const r = So.checkDate(); if (r) { if (r.summary) datePopup(r.summary); else popup(r.title, r.text); ctx.changed(); } }, 15000);
 // Cyberpsychose : la charge neurale avance aussi pendant qu'on joue sur le site
 setInterval(() => { if (!S.hasSave()) return; const c = So.psyTick(); if (c) { popup('CYBERPSYCHOSE', c); ctx.changed(); } }, 30000);
+// saison 4 : loyer prélevé chaque lundi
+const rentCheck = () => { if (!S.hasSave()) return; const m = Ho.tick(); if (m) { popup('CHEZ TOI', m); ctx.changed(); } };
+setTimeout(rentCheck, 3000); setInterval(rentCheck, 600000);
 // Zone qui se débloque : NEURA l'annonce, et elle apparaît dans la ville
 const zoneCheck = () => { if (!S.hasSave()) return; Wd.freshZones().forEach(z => { popup('NEURA // SIGNAL DÉTECTÉ · ' + z.name.toUpperCase(), '« ' + (Wd.ZONE_REVEAL[z.id] || 'Nouvelle zone découverte.') + ' »'); ctx.changed(); }); };
 setInterval(zoneCheck, 15000); setTimeout(zoneCheck, 2000);
