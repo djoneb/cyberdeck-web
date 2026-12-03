@@ -195,7 +195,7 @@ const ACTS = {
   // villa : le 9ᵉ champ dit à quel niveau (on ne montre l'invité que là où tu regardes)
   villa: [[0, 3.6, 2.0, .12, 'lie', 'fait la planche dans la piscine', 'piscine', 'piscine', 'rdc'], [11.5, 7.85, 6.0, .3, 'lie', 'bronze sur un transat', 'piscine', '', 'rdc'],
     [0, 4.0, 7.0, .1, 'sit', 'se détend dans le jacuzzi', 'jacuzzi', 'jacuzzi', 'rdc'], [16.8, 14.4, 2.4, 0, 'stand', 'sort du sauna', 'sauna', '', 'rdc'],
-    [19.5, 4.7, 10.2, 0, 'stand', 'à la cuisine', '', '', 'rdc'], [21.5, 8.7, 11.1, .45, 'sit', 'à table', '', '', 'rdc'], [21.9, 13.5, 8.4, 0, 'stand', 'choisit une bouteille à la cave', 'cave', '', 'rdc'],
+    [19.5, 4.7, 10.2, 0, 'stand', 'à la cuisine', '', '', 'rdc'], [0, 8.7, 11.1, .45, 'sit', 'à table', '', 'table', 'rdc'], [21.9, 13.5, 8.4, 0, 'stand', 'choisit une bouteille à la cave', 'cave', '', 'rdc'],
     [0, 3.0, 2.2, () => isOn('king') ? .8 : .55, 'lie', 'fait la sieste', '', 'lit', 'etage'], [0, 11.0, 6.4, .55, 'sit', 'sur le canapé', '', 'canape', 'etage'],
     [0, 12.3, 12.1, .45, 'sit', 'sur ton ordinateur', '', 'chaise', 'etage'], [12.5, 1.7, 10.8, 0, 'stand', 'essaie des tenues au dressing', '', '', 'etage'], [20.5, 13.5, 9.6, 0, 'stand', 'danse au salon', '', '', 'etage']],
 };
@@ -511,12 +511,13 @@ function villaRdc(items) {
   if (isOn('cave')) items.push([15.5, () => { const k = pop('cave'); box(12.0, 6.8, 0, 3.0, 1.0, 1.1 * k, '#5a3a22', { line: '#ffd27a', id: 'cave' }); box(11.95, 6.75, 1.1 * k, 3.1, 1.1, .06, '#7a5232');
     for (let i = 0; i < 10; i++) { const q = P(12.2 + i * .27, 7.8, .3 + (i % 3) * .25); g.fillStyle = i % 2 ? '#7a1a2a' : '#2a4a1a'; g.fillRect(q[0] - 2, q[1] - 6, 4, 8); } }]);
   // escalier vers l'étage (on le touche pour monter)
-  items.push([8.5, () => { for (let i = 0; i < 8; i++) box(.1, 8.1 - i * .5, i * .45, 1.0, .5, .45, '#8a6a4a', { line: '#ffd27a' }); hitPts('escalier', [P(.1, 4.6, 3.6), P(1.1, 8.6, 0)]); label3(.6, 5.0, 4.0, '▲ ÉTAGE'); }]);
+  items.push([8.5, () => { for (let i = 0; i < 8; i++) box(.1, 8.1 - i * .5, i * .45, 1.8, .5, .45, '#8a6a4a', { line: '#ffd27a' }); hitPts('escalier', [P(.1, 4.6, 3.6), P(1.9, 8.6, 0)]); label3(1.0, 5.0, 4.0, '▲ ÉTAGE'); }]);
   items.push([16.4, () => { wallSeg(0, 9.3, 9.6, 9.3, 1.0, '#3a3030', '#ffd27a'); wallSeg(10.8, 9.3, RW, 9.3, 1.0, '#3a3030', '#ffd27a'); }]);
   items.push([18, () => { box(.05, 9.6, 0, .9, 3.3, .95, '#e8e4dc', { line: '#ffd27a' }); box(.03, 9.6, .95, .94, 3.3, .06, '#ffffff'); box(.05, 11.9, 0, .9, 1.0, 2.6, '#c8ccd4', { line: '#ffd27a' }); }]);
   items.push([20, () => { box(3.2, 10.6, 0, 3.0, 1.1, .95, '#e8e4dc', { line: '#ffd27a', id: 'cuisine' }); box(3.15, 10.55, .95, 3.1, 1.2, .06, '#ffffff');
     [3.8, 4.7, 5.6].forEach(x => { line3('rgba(220,210,190,.4)', 1, [x, 11.1, RH], [x, 11.1, 2.4]); const l = P(x, 11.1, 2.35); glow(l[0], l[1] + 6, 22, '#ffd27a', .6); }); }]);
-  items.push([21, () => { box(9.0, 10.8, 0, 2.4, 1.2, .75, '#5a3a22', { line: '#ffd27a', id: 'table_v' }); [[8.5, 10.9], [8.5, 11.5], [11.5, 10.9], [11.5, 11.5]].forEach(([x, y]) => box(x, y, 0, .4, .4, .45, '#2a2220')); }]);
+  items.push([21, () => { [[8.5, 10.9], [8.5, 11.5]].forEach(([x, y]) => box(x, y, 0, .4, .4, .45, '#2a2220')); anchor('table'); // tabourets du fond, derrière la table
+    box(9.0, 10.8, 0, 2.4, 1.2, .75, '#5a3a22', { line: '#ffd27a', id: 'table_v' }); [[11.5, 10.9], [11.5, 11.5]].forEach(([x, y]) => box(x, y, 0, .4, .4, .45, '#2a2220')); }]);
   // néons : une vague au-dessus de la cuisine, un soleil couchant près de l'escalier
   neonX('#2bf0ff', Array.from({ length: 13 }, (_, i) => [9.9 + i * .15, 3.7 + .22 * Math.sin(i * .9 + T * 1.5)]));
   neonX('#ff7cc4', Array.from({ length: 13 }, (_, i) => [9.9 + i * .15, 3.35 + .22 * Math.sin(i * .9 + T * 1.5 + 1)]));
@@ -541,9 +542,25 @@ function villaEtage(items) {
     else { box(2.4, .8, 0, 2.4, 2.4, .4, '#3a3448', { id: 'lit' }); box(2.45, .85, .4, 2.3, 2.3, .15, '#5a4a7a'); box(2.45, .85, .55, .6, 2.3, .1, '#c8d0e0'); anchor('lit'); } }]);
   items.push([11, () => { box(.1, 9.0, 0, 1.2, 3.5, 2.4, '#2a2430', { line: '#b98cff', id: 'dressing' }); label3(.7, 10.7, 2.8, 'DRESSING', '#b98cff'); }]);
   // trémie : l'escalier descend au rez-de-chaussée (on la touche pour descendre)
-  items.push([7, () => { poly([P(.1, 4.6), P(1.1, 4.6), P(1.1, 8.6), P(.1, 8.6)], '#05060a', rgba('#ffd27a', .7), 1.5);
-    for (let i = 0; i < 5; i++) line3(rgba('#8a6a4a', .9), 3, [.2, 5.0 + i * .7, -.12 * i], [1.0, 5.0 + i * .7, -.12 * i]);
-    neonLine('#ffd27a', 1.5, [1.1, 4.6, .9], [1.1, 8.6, .9]); hitPts('escalier', [P(.1, 4.6), P(1.1, 8.6, 1)]); label3(.6, 6.6, 1.3, '▼ RDC'); }]);
+  items.push([7, () => { const hole = [P(.1, 4.6), P(1.9, 4.6), P(1.9, 8.6), P(.1, 8.6)], D = -4.4;
+    g.save(); poly(hole, '#05060a'); g.clip();
+    // parois du puits (on voit celle de gauche et celle du fond), plus sombres vers le bas
+    const wl = g.createLinearGradient(0, P(.1, 6.6, 0)[1], 0, P(.1, 6.6, D)[1]); wl.addColorStop(0, shade('#8a7088', .5 + A * .6)); wl.addColorStop(.7, shade('#3a2a3a', .5 + A * .6)); wl.addColorStop(1, '#05060a');
+    poly([P(.1, 4.6, 0), P(.1, 8.6, 0), P(.1, 8.6, D), P(.1, 4.6, D)], wl);
+    const wb = g.createLinearGradient(0, P(1.0, 4.6, 0)[1], 0, P(1.0, 4.6, D)[1]); wb.addColorStop(0, shade('#6a5468', .5 + A * .6)); wb.addColorStop(1, '#05060a');
+    poly([P(.1, 4.6, 0), P(1.9, 4.6, 0), P(1.9, 4.6, D), P(.1, 4.6, D)], wb);
+    // lumière du rez-de-chaussée, tout en bas
+    const lb = P(1.0, 8.4, D + .3); glow(lb[0], lb[1], 60, '#ffd27a', .35 + .15 * N);
+    // marches qui descendent vers le rez-de-chaussée, de plus en plus sombres
+    for (let i = 0; i < 8; i++) { const z = -(i + 1) * .45 - .1, k = 1 - i * .12, c = '#' + [0xc0, 0x96, 0x68].map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
+      box(.12, 4.6 + i * .5, z, 1.76, .5, .45, c, { line: '#ffd27a' }); }
+    // ombre portée du bord de la dalle : plus c'est profond, plus c'est noir
+    const sh = g.createLinearGradient(0, P(1.9, 4.6, 0)[1], 0, P(1.9, 8.6, 0)[1]); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); poly(hole, sh);
+    g.restore();
+    poly(hole, null, rgba('#ffd27a', .7), 1.5);
+    // garde-corps : montants et main courante le long du vide
+    for (let y = 4.8; y < 8.7; y += .6) line3(rgba('#ffd27a', .6), 1.5, [1.9, y, 0], [1.9, y, .9]); [.5, 1.0, 1.5].forEach(x => line3(rgba('#ffd27a', .6), 1.5, [x, 8.6, 0], [x, 8.6, .9]));
+    neonLine('#ffd27a', 1.5, [1.9, 4.6, .9], [1.9, 8.6, .9], [.1, 8.6, .9]); hitPts('escalier', [P(.1, 4.6), P(1.9, 8.6, 1)]); label3(1.0, 6.6, 1.3, '▼ RDC'); }]);
   items.push([12, () => { wallSeg(8.5, 0, 8.5, 5.5, 1.0, '#3a3030', '#b98cff'); wallSeg(8.5, 6.8, 8.5, RD, 1.0, '#3a3030', '#b98cff'); }]);
   // canapé en U ouvert vers l'écran : branches gauche et du fond, l'invité, puis la branche de devant
   items.push([16, () => { const x = 10.6, y = 5.0, c = '#e8dcc8', l = '#ffd27a';
@@ -564,7 +581,7 @@ function villaEtage(items) {
   items.push([11.2, () => { vase(.5, 9.4, 2.4, '#b98cff', .3); box(.6, 11.6, 2.4, .5, .4, .15, '#ffd27a'); }]);
   items.push([23, () => { vase(11.3, 10.7, .8, '#7cf29a', .25); }]);
   items.push([22, () => palm(9.4, 12.2)]);
-  robot(0, 0, 0, 0, [[2.2, 8.0], [2.2, 4.8], [7.6, 4.8], [7.6, 6.15], [9.6, 6.15], [9.6, 9.4], [14.6, 9.4], [14.6, 3.6], [9.6, 3.6]],
+  robot(0, 0, 0, 0, [[2.5, 8.0], [2.5, 4.8], [7.6, 4.8], [7.6, 6.15], [9.6, 6.15], [9.6, 9.4], [14.6, 9.4], [14.6, 3.6], [9.6, 3.6]],
     (x, y) => x < 8.5 ? cl(x + y, 4.5, 10.9) : y >= 9 ? cl(x + y, 16.1, 22.4) : x >= 14.2 ? cl(x + y, 16.1, 19.4) : cl(x + y, 12.1, 15.9)); items.push([14.5, () => palm(15.3, 1.0)]);
 }
 
