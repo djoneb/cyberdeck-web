@@ -17,3 +17,20 @@ export function openHome(onChange) {
     w.boot(st());
   };
 }
+
+/** Ville › onglet « Chez toi » : la scène en grand (aperçu), l'état du logement et ses avantages. */
+export function homeTab(body, back) {
+  const h = Ho.byId(Ho.cur()); if (!h) return;
+  const own = Ho.mode(h.id) === 'own', due = Ho.due();
+  const fx = [[Ho.veilleBonus(), v => `Veille +${v} €$`], [Ho.breachBonus(), v => `Breach +${v} s`], [Ho.gigPct(), v => `Gigs +${v} %`],
+    [Ho.psychoCut(), v => `Cyberpsychose −${v} %`], [Ho.crisisCut(), v => `Crise −${v} %`]].filter(([v]) => v > 0).map(([v, f]) => f(v));
+  body.innerHTML = `<div class="homeprev"><iframe src="appart/index.html?mini=1" title="Aperçu de ton logement" tabindex="-1"></iframe><div class="tapzone"></div></div>
+    <div class="hometiles"><div><b>${h.name}</b><span>${own ? 'À toi' : `Loué · ${h.rent} €$/sem`}</span></div><div><b>${Ho.installed(h.id).length} / ${Ho.slots(h)}</b><span>emplacements</span></div>
+      <div><b>♥ ${h.invites ? Ho.invitesToday() + '/' + h.invites : '—'}</b><span>invités du jour</span></div></div>
+    ${due ? `<p class="homedue">Loyer en retard : ${due} semaine(s), ${due * h.rent} €$${due >= 2 ? ' · avantages suspendus' : ''}. Règle-le en entrant.</p>` : ''}
+    <div class="homefx">${fx.length ? fx.map(t => `<span>${t}</span>`).join('') : '<span class="off">Aucun avantage : installe des objets</span>'}</div>
+    <div class="homebtns"><button class="btn main" data-go>Entrer ›</button><button class="btn" data-go>Agence</button></div>`;
+  const fr = body.querySelector('iframe');
+  fr.onload = () => fr.contentWindow.boot(Ho.state(Wd.phase(), Wd.weather()));
+  body.querySelectorAll('[data-go], .tapzone').forEach(b => b.onclick = () => openHome(back));
+}

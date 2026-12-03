@@ -4,7 +4,8 @@ import * as Wd from './world.js';
 import { RInt, hashCode } from './krand.js';
 import { portraitCanvas } from './portrait.js';
 import { DOSSIERS } from './gamedata.js';
-import { openHome } from './homeui.js';
+import { openHome, homeTab } from './homeui.js';
+import * as Ho from './homes.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>');
 const C = { red: '#e8505b', cyan: '#6ff3f0', amber: '#f6b35c', green: '#7cf29a', dim: '#7f9aa2', primary: '#ff3b4e' };
@@ -58,13 +59,20 @@ export function city(view, ctx, tab = 'map') {
     stop();
     const running = Wd.active().length;
     view.innerHTML = `<div class="citypage"><div class="cityhead"><div><div class="mono dim small">NEO-BXL // SORTIR</div><h1 class="glitch" style="color:var(--primary)">LA VILLE</h1></div>
-      <span class="mono" style="color:var(--amber)">${S.eddies()} €$</span><button class="btn homebtn" id="homeBtn">⌂ CHEZ TOI</button></div>
-      <div class="tabs"><button class="${tab === 'map' ? 'on' : ''}" data-t="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg> CARTE</button><button class="${tab === 'exp' ? 'on' : ''}" data-t="exp">⌖ EXPÉDITIONS${running ? ' · ' + running : ''}</button></div>
+      <span class="mono" style="color:var(--amber)">${S.eddies()} €$</span></div>
+      <div class="tabs"><button class="${tab === 'map' ? 'on' : ''}" data-t="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg> CARTE</button>${Ho.cur() ? `<button class="${tab === 'home' ? 'on' : ''} hometab" data-t="home">⌂ CHEZ TOI</button>` : ''}<button class="${tab === 'exp' ? 'on' : ''}" data-t="exp">⌖ EXPÉDITIONS${running ? ' · ' + running : ''}</button></div>
       <div id="cbody"></div></div>`;
     view.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-    view.querySelector('#homeBtn').onclick = () => openHome(() => { ctx.changed && ctx.changed(); });
     const body = view.querySelector('#cbody');
-    if (tab === 'exp') expeditions(body); else map(body);
+    if (tab === 'home' && !Ho.cur()) tab = 'map';
+    const back = () => { ctx.changed && ctx.changed(); render(); };
+    if (tab === 'exp') expeditions(body); else if (tab === 'home') homeTab(body, back); else map(body);
+    // saison 4 : sans logement, un bandeau sous la carte mène à l'agence (l'onglet « Chez toi » apparaît ensuite)
+    if (tab === 'map' && !Ho.cur()) {
+      const m = body.querySelector('.map'), b = document.createElement('div'); b.className = 'homeban';
+      b.innerHTML = `<span class="hi">⌂</span><div><b>TROUVER UN TOIT</b><span>Agence : capsule dès 60 €$/sem, studio, loft. Loue ou achète, et l'onglet « Chez toi » s'ouvre.</span></div><span class="hi">›</span>`;
+      b.onclick = () => openHome(back); if (m) m.after(b);
+    }
   }
 
   // ─────────────── Carte

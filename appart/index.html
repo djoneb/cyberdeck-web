@@ -37,6 +37,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .pick.on{display:flex}.pick .in{width:100%;max-height:70%;overflow:auto;border-radius:22px 22px 0 0;background:#08111a;border-top:1px solid rgba(255,63,164,.5);padding:14px}
 .pick h3{margin:0 0 8px;font:800 18px system-ui}.pick .c{display:flex;justify-content:space-between;padding:11px 12px;border-radius:14px;margin-bottom:6px;background:rgba(255,255,255,.04);font:600 14px system-ui;cursor:pointer}
 .pick .c span{color:#ff7cc4;font-size:12px}
+/* aperçu (onglet « Chez toi » de la ville) : la scène seule */
+.mini .top,.mini .bot,.mini .slots,.mini .ag,.mini .panel,.mini .pick{display:none!important}.mini canvas{pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="top">
@@ -51,6 +53,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div class="pick" id="pick"><div class="in"><h3>Inviter quelqu'un</h3><div id="pickL"></div></div></div>
 <script>
 const cv = document.getElementById('c'), g = cv.getContext('2d');
+const MINI = new URLSearchParams(location.search).has('mini'); if (MINI) document.documentElement.classList.add('mini');
 let W = 0, H = 0, DPR = Math.min(2, devicePixelRatio || 1), S = 30;
 let RW = 7, RD = 7, RH = 4.6;
 const cam = { x: 0, y: 0, z: 1 };
@@ -82,9 +85,9 @@ const pop = id => born[id] ? Math.min(1, (performance.now() - born[id]) / 600) :
 const isOn = k => hs(homeId).on.includes(k);
 
 function resize() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; fit(); }
-function fit() { [RW, RD, RH] = H0.size; S = Math.min(W / ((RW + RD) * .866 + 1.2), (H - 250) / ((RW + RD) * .5 + RH * .95 + .4)); }
+function fit() { [RW, RD, RH] = H0.size; S = Math.min(W / ((RW + RD) * .866 + 1.2), (H - (MINI ? 30 : 250)) / ((RW + RD) * .5 + RH * .95 + .4)); }
 addEventListener('resize', resize);
-const P = (x, y, z = 0) => { const s = S * cam.z; return [W / 2 + cam.x + ((x - y) - (RW - RD) / 2) * .866 * s, H * .55 + cam.y + ((x + y) * .5 - (RW + RD) * .25) * s - z * .95 * s + RH * .95 * s * .38]; };
+const P = (x, y, z = 0) => { const s = S * cam.z; return [W / 2 + cam.x + ((x - y) - (RW - RD) / 2) * .866 * s, H * (MINI ? .5 : .55) + cam.y + ((x + y) * .5 - (RW + RD) * .25) * s - z * .95 * s + RH * .95 * s * .38]; };
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * k))); return `rgb(${c(16)},${c(8)},${c(0)})`; };
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 function poly(pts, fill, stroke, lw = 1) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } }
