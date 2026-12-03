@@ -15,10 +15,10 @@ export const HOMES = [
     ['lit', 'Lit flottant', 'Veille +60 €$', 1200], ['station', 'Station netrun pro', 'Breach +20 s', 1500], ['table', 'Table holo', "Gigs +5 % d'eddies", 900],
     ['bar', 'Barman robot', 'Invités : affinité +2', 700], ['koi', 'Bassin à koïs', 'Cyberpsychose −5 %', 1100], ['jardin', 'Jardin vertical', 'Cyberpsychose −10 %', 600]]),
   // la villa : deux niveaux (rez-de-chaussée spa + cuisine, étage chambre + salon)
-  H('villa', 'Villa du Cap', 900, 40000, 300, 30, 6, [1200, 2000, 3000, 4500], 3, [
+  H('villa', 'Villa du Cap', 900, 40000, 300, 30, 6, [1200, 2000, 3000, 4500], 4, [
     ['piscine', 'Piscine', 'Cyberpsychose −10 %', 3000], ['jacuzzi', 'Jacuzzi', 'Cyberpsychose −10 %', 2500], ['sauna', 'Sauna', 'Veille +40 €$', 1800],
     ['cave', 'Cave à vins', 'Invités : affinité +2', 1200], ['drone', 'Drone majordome', 'Crise : frais −30 %', 2000], ['king', 'Lit king-size', 'Veille +100 €$', 2500],
-    ['ecran', 'Écran géant', "Gigs +5 % d'eddies", 1500], ['salle', 'Salle netrun', 'Breach +30 s', 3500]]),
+    ['ecran', 'Écran géant', "Gigs +5 % d'eddies", 1500], ['salle', 'Salle netrun', 'Breach +30 s', 3500], ['disco', 'Son & lumières', 'Soirée : affinité +3', 4000]]),
 ];
 /** Contacts de la saison 4 : pas encore de cartes holo pour eux. */
 export const S4_CONTACTS = ['tib', 'selin', 'margaux'];
@@ -38,6 +38,10 @@ export const installed = (id) => S.get(B9, 'home_on_' + id, []);
 export const guests = () => S.get(B9, 'home_guests', []);
 export const invitesToday = () => S.get(B9, 'home_inv_' + today(), 0);
 export const guestToday = () => S.get(B9, 'home_guest_' + today(), '');
+/** Invités présents en ce moment (la villa en reçoit jusqu'à 4 à la fois, les autres logements un seul). */
+export const here = () => S.get(B9, 'home_here_' + today(), null) || (guestToday() ? [guestToday()] : []);
+/** Soirée en cours : villa + « Son & lumières » installé, lancée depuis la scène. */
+export const fete = () => S.get(B9, 'home_fete', 0) === 1 && active()?.id === 'villa' && has('disco');
 /** Contacts déjà venus aujourd'hui (chacun ne vient qu'une fois par jour). */
 export const seenToday = () => S.get(B9, 'home_seen_' + today(), []);
 export const slots = (h) => h.slots + extra(h.id);
@@ -152,18 +156,28 @@ function act0(j) {
       if (invitesToday() >= c.invites) return 'Assez de visites pour aujourd\'hui. Reviens demain.';
       const who = CONTACTS.find(x => x.id === j.c); if (!who) return 'Contact inconnu.';
       if (seenToday().includes(who.id)) return `${who.name} t'a déjà rendu visite aujourd'hui. Reviens demain.`;
-      const gain = 3 + (has('vinyle') || has('bar') || has('cave') ? 2 : 0);
+      const gain = 3 + (has('vinyle') || has('bar') || has('cave') ? 2 : 0) + (fete() ? 3 : 0);
       S.setI(HP, 'aff_' + who.id, Math.max(0, Math.min(100, affinity(who.id) + gain)));
       S.setI(B9, 'home_inv_' + today(), invitesToday() + 1); S.setSet(B9, 'home_guests', [...new Set([...guests(), who.id])]); S.setS(B9, 'home_guest_' + today(), who.id);
+      S.setSet(B9, 'home_here_' + today(), c.id === 'villa' ? [...here(), who.id] : [who.id]);
       S.setSet(B9, 'home_seen_' + today(), [...new Set([...seenToday(), who.id])]);
-      return `${who.name} passe la soirée chez toi. Affinité +${gain}.`;
+      return `${who.name} ${fete() ? 'rejoint la fête' : 'passe la soirée chez toi'}. Affinité +${gain}.`;
     }
     // l'invité s'en va plus tôt : sa place se libère pour quelqu'un d'autre (il ne revient pas aujourd'hui)
     case 'leave': {
-      const id = guestToday(); if (!id) return "Personne n'est chez toi.";
-      const who = CONTACTS.find(x => x.id === id);
-      S.setS(B9, 'home_guest_' + today(), ''); S.setI(B9, 'home_inv_' + today(), Math.max(0, invitesToday() - 1));
+      const id = j.c || guestToday(); if (!id || !here().includes(id)) return "Personne n'est chez toi.";
+      const who = CONTACTS.find(x => x.id === id), rest = here().filter(x => x !== id);
+      S.setSet(B9, 'home_here_' + today(), rest); S.setS(B9, 'home_guest_' + today(), rest[rest.length - 1] || ''); S.setI(B9, 'home_inv_' + today(), Math.max(0, invitesToday() - 1));
       return `${who ? who.name : id} s'en va. Tu peux inviter quelqu'un d'autre.`;
+    }
+    // mode soirée de la villa : on lance ou on coupe la musique (les invités présents gagnent +3 d'affinité, une fois par jour)
+    case 'fete': {
+      const c = active(); if (c?.id !== 'villa' || !has('disco')) return 'Il faut vivre à la villa avec « Son & lumières » installé.';
+      if (S.get(B9, 'home_fete', 0) === 1) { S.setI(B9, 'home_fete', 0); return "La musique s'arrête. Les fêtards rentrent chez eux."; }
+      const first = S.get(B9, 'home_fete_day', '') !== today();
+      if (first) here().forEach(id => S.setI(HP, 'aff_' + id, Math.max(0, Math.min(100, affinity(id) + 3))));
+      S.setI(B9, 'home_fete', 1); S.setS(B9, 'home_fete_day', today());
+      return 'La soirée commence ! Des fêtards arrivent.' + (first && here().length ? ' Tes invités : affinité +3.' : '');
     }
   }
   return '';
@@ -175,6 +189,6 @@ export function state(phase, weather, wend) {
     eddies: S.eddies(), level: level(), cur: cur(), due: due(), own: owned(),
     homes: HOMES.map(h => ({ id: h.id, mode: mode(h.id), extra: extra(h.id), on: installed(h.id), paid: paid(h.id), buy: buyPrice(h) })),
     contacts: CONTACTS.map(c => ({ id: c.id, name: c.name, aff: affinity(c.id) })).sort((a, b) => b.aff - a.aff),
-    inv: invitesToday(), guest: guestToday(), guests: guests().length, phase, weather, wend, caps: { sleep: false, breach: false },
+    inv: invitesToday(), guest: guestToday(), guests: guests().length, here: here(), fete: fete(), phase, weather, wend, caps: { sleep: false, breach: false },
   };
 }

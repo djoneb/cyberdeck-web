@@ -21,6 +21,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
 .chip{border-radius:99px;padding:6px 12px;font:700 12px system-ui;color:#fff;background:linear-gradient(135deg,#1b4f63,#0b1f2b);border:1px solid rgba(43,240,255,.45);cursor:pointer;user-select:none}
 .chip.pk{background:linear-gradient(135deg,#5a1840,#1f0b18);border-color:rgba(255,63,164,.5)}
+#cParty{background:linear-gradient(135deg,#4a1260,#12061f);border-color:rgba(224,124,255,.7)}#cParty.on{background:linear-gradient(90deg,#ff3fa4,#7a5cff,#2bf0ff);border-color:#fff;animation:pp .48s infinite alternate}@keyframes pp{to{filter:brightness(1.35)}}
 #cFloor{background:linear-gradient(135deg,#5a4318,#1f170b);border-color:rgba(255,210,122,.6)}
 .chip.off{opacity:.45}.chip:empty{display:none}
 .bot{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -46,7 +47,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div class="top">
   <div class="row"><div class="tabs" id="tabs"></div><div class="x" id="close">✕</div></div>
   <div><div class="ey" id="ey"></div><div class="h" id="ti"></div><div class="sub" id="sub"></div></div>
-  <div class="chips"><span class="chip" id="cPhase"></span><span class="chip" id="cMeteo"></span><span class="chip pk" id="cGuest"></span><span class="chip" id="cFloor"></span></div>
+  <div class="chips"><span class="chip" id="cPhase"></span><span class="chip" id="cMeteo"></span><span class="chip pk" id="cGuest"></span><span class="chip" id="cFloor"></span><span class="chip" id="cParty"></span></div>
 </div>
 <div class="panel" id="panel"><div class="t"><b id="pT"></b><span id="pD"></span></div><button id="pB"></button></div>
 <div class="slots" id="slots"></div>
@@ -79,8 +80,8 @@ const HOMES = {
   villa: { tab: 'Villa · Cap', ey: 'CAP DES BRUMES · FALAISE · DEUX NIVEAUX', name: 'Villa du Cap', col: '#ffd27a',
     sub: '<b>900 €$/sem</b> · achat 40 000 €$ · 300 m² · niveau 30', size: [16, 13, 5.4], slots: 6, slotPrices: [1200, 2000, 3000, 4500], guest: null,
     ups: [['piscine', 'Piscine', 'Cyberpsychose −10 %'], ['jacuzzi', 'Jacuzzi', 'Cyberpsychose −10 %'], ['sauna', 'Sauna', 'Veille +40 €$'], ['cave', 'Cave à vins', 'Invités : affinité +2'],
-      ['drone', 'Drone majordome', 'Crise : frais −30 %'], ['king', 'Lit king-size', 'Veille +100 €$'], ['ecran', 'Écran géant', 'Gigs +5 % d\'eddies'], ['salle', 'Salle netrun', 'Breach +30 s']],
-    price: { piscine: 3000, jacuzzi: 2500, sauna: 1800, cave: 1200, drone: 2000, king: 2500, ecran: 1500, salle: 3500 }, rent: 900, buy: 40000, lv: 30, invites: 3, m2: 300 },
+      ['drone', 'Drone majordome', 'Crise : frais −30 %'], ['king', 'Lit king-size', 'Veille +100 €$'], ['ecran', 'Écran géant', 'Gigs +5 % d\'eddies'], ['salle', 'Salle netrun', 'Breach +30 s'], ['disco', 'Son & lumières', 'Soirée : affinité +3']],
+    price: { piscine: 3000, jacuzzi: 2500, sauna: 1800, cave: 1200, drone: 2000, king: 2500, ecran: 1500, salle: 3500, disco: 4000 }, rent: 900, buy: 40000, lv: 30, invites: 4, m2: 300 },
 };
 let homeId = 'capsule', H0 = HOMES[homeId];
 // deux vues : « Chez toi » (tes logements) et « Agence » (les logements pas encore achetés)
@@ -459,6 +460,20 @@ function water(x, y, z, w, d, col = '#3ad0ff') {
   g.save(); poly(top); g.clip(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1;
   for (let i = 0; i < 6; i++) { const v = (T * .15 + i / 6) % 1; g.beginPath(); g.moveTo(...P(x, y + v * d, z)); g.lineTo(...P(x + w, y + v * d + Math.sin(T + i) * .1, z)); g.stroke(); }
   g.restore(); const c = P(x + w / 2, y + d / 2, z); glow(c[0], c[1], S * cam.z * w * .5, col, .2 + .15 * N);
+  // projecteurs sous l'eau le long des bords (en soirée, ils changent de couleur au rythme)
+  for (let i = 0; i < 4; i++) { const lx = x + w * (i + .5) / 4, lc = typeof party !== 'undefined' && party ? PCOL[(i + Math.floor(T * 124 / 60 / 2)) % 5] : '#bff8ff';
+    [[lx, y + .1], [lx, y + d - .1]].forEach(([px, py]) => { const q = P(px, py, z); glow(q[0], q[1], S * cam.z * (1.1 + (party ? .3 * PULSE() : 0)), lc, .35 + .15 * Math.sin(T * 2 + i)); }); }
+  // néon qui fait le tour du bassin, juste sous la margelle : en soirée, les couleurs défilent tout autour
+  if (typeof party !== 'undefined' && party) { const e = .07, L = [[x + e, y + e], [x + w - e, y + e], [x + w - e, y + d - e], [x + e, y + d - e], [x + e, y + e]], per = 2 * (w + d), seg = 64;
+    const at = u => { let r = u * per; for (let i = 0; i < 4; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (r <= l) return [a[0] + (b[0] - a[0]) * r / l, a[1] + (b[1] - a[1]) * r / l]; r -= l; } return L[4]; };
+    g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < seg; i++) { const a = at(i / seg), b = at((i + 1) / seg), hue = (i / seg * 360 + T * 70) % 360, q0 = P(a[0], a[1], z), q1 = P(b[0], b[1], z);
+      g.strokeStyle = `hsla(${hue},100%,60%,.22)`; g.lineWidth = S * cam.z * .32; g.beginPath(); g.moveTo(...q0); g.lineTo(...q1); g.stroke();
+      g.strokeStyle = `hsla(${hue},100%,${72 + 10 * PULSE()}%,.95)`; g.lineWidth = Math.max(1.5, S * cam.z * .06); g.beginPath(); g.moveTo(...q0); g.lineTo(...q1); g.stroke(); }
+    g.restore(); }
+  // reflets dansants (caustiques)
+  g.save(); poly(top); g.clip(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const cx = x + ((i * .37 + T * .05 * (i % 3 + 1)) % 1) * w, cy = y + ((i * .61 + T * .04) % 1) * d, q = P(cx, cy, z);
+    g.strokeStyle = 'rgba(200,250,255,.18)'; g.lineWidth = 1; g.beginPath(); g.ellipse(q[0], q[1], 6 + 3 * Math.sin(T * 2 + i), 2.5, Math.sin(T + i), 0, 7); g.stroke(); } g.restore();
 }
 function roundWater(cx, cy, r, col = '#2bf0ff') {
   floorEllipse(cx, cy, r + .25, shade('#d8d0c0', .5 + A * .5), rgba('#f0e6d0', .6));
@@ -493,7 +508,231 @@ function assiette(x, y, z) { const q = P(x, y, z); g.fillStyle = 'rgba(240,236,2
 // néon mural (mur de gauche, x = 0) : un tracé lumineux
 function neonX(col, pts) { neonLine(col, 3, ...pts.map(([y, z]) => [.04, y, z])); }
 function neonY(col, pts) { neonLine(col, 3, ...pts.map(([x, z]) => [x, .04, z])); }
-function drawVilla(items) { (vfloor() === 'rdc' ? villaRdc : villaEtage)(items); items.push([30, vdrone]); if (guest) guestItem(items); }
+
+// ═══════════ MODE SOIRÉE (villa + « Son & lumières ») : cabine DJ, haut-parleurs, spots, néon de piscine, fêtards
+let party = false;
+const BEAT = () => (T * 124 / 60) % 1, PULSE = () => Math.pow(1 - BEAT(), 3);
+const PCOL = ['#ff3fa4', '#2bf0ff', '#b98cff', '#7cf29a', '#ffd27a'];
+// sol libre de chaque niveau (aucun meuble) : les spots, les taches de couleur et les danseurs restent là
+const FREE = { rdc: [[5.7, 4.7, 7.3, 9.0], [7.5, 7.3, 10.4, 9.0], [10.9, 3.4, 14.5, 6.4], [6.5, 9.8, 8.2, 12.6], [1.3, 9.9, 2.9, 12.6], [1.5, 1.2, 9.0, 3.6]],
+  etage: [[2.6, 4.4, 7.8, 8.6], [9.2, 2.6, 14.6, 4.5], [9.2, 5.2, 10.2, 9.8], [9.6, 9.0, 14.8, 9.9], [14.2, 4.6, 14.9, 9.0]] };
+const inRect = (r, u, v) => [r[0] + (r[2] - r[0]) * u, r[1] + (r[3] - r[1]) * v];
+// haut-parleur rectangulaire : deux membranes qui battent au rythme, bande de LED
+function speaker(x, y, w, d, h, col) { box(x, y, 0, w, d, h, '#16131f', { line: col });
+  const fy = y + d + .01, cx = x + w / 2, k = party ? 1 + .12 * PULSE() : 1;
+  [[h * .68, w * .3], [h * .3, w * .38]].forEach(([cz, r]) => { const pts = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283; return P(cx + Math.cos(a) * r * k, fy, cz + Math.sin(a) * r * k); });
+    poly(pts, '#05060a', rgba(col, party ? .6 + .4 * PULSE() : .5), 1.5); const c = P(cx, fy, cz); glow(c[0], c[1], 6, col, party ? .4 + .5 * PULSE() : .15); });
+  line3(rgba(col, party ? .5 + .5 * PULSE() : .3), 2, [x + .05, fy, h - .1], [x + w - .05, fy, h - .1]);
+  if (party) { const c = P(cx, fy, h * .5); g.save(); g.globalCompositeOperation = 'lighter'; glow(c[0], c[1], S * cam.z * (.8 + .5 * PULSE()), col, .18 * PULSE()); g.restore(); } }
+function partyFurniture(items) {
+  if (!party) return; // hors soirée : ni cabine ni haut-parleurs
+  items.push([.9, () => speaker(.1, .1, .6, .55, 1.9, '#e07cff')]); // un haut-parleur dans le coin en haut à gauche (à chaque niveau)
+  if (vfloor() === 'rdc') return;
+  items.push([12.5, () => speaker(9.4, 1.2, .55, .6, 1.8, '#e07cff')]); items.push([14.6, () => speaker(12.9, 1.2, .55, .6, 1.8, '#e07cff')]);
+  // cabine DJ (seulement pendant la soirée) : le DJ derrière, face à toi ; platines, écran d'égaliseur
+  items.push([13.0, () => { const x = 10.2, y = 1.3, w = 2.4, d = .9;
+    const lou = !!(crowd && crowd.some(p => p.id === 'lou' && p.dj)), b = .1 * PULSE(); person(11.4, .75, b, lou ? 'LOU' : 'DJ NEURA', lou ? GCOL.f : '#2bf0ff', lou ? SKINS[1] : '#bff8ff', 'dj', 'stand', 'aux platines');
+    box(x, y, 0, w, d, .95, '#14121e', { line: '#e07cff', id: 'disco' });
+    poly([P(x, y + d, .15), P(x + w, y + d, .15), P(x + w, y + d, .8), P(x, y + d, .8)], `hsla(${(T * 90) % 360},90%,55%,${.35 + .4 * PULSE()})`, rgba('#e07cff', .9), 1.5);
+    for (let i = 0; i < 16; i++) { const u = (i + .5) / 16, hh = .1 + .5 * Math.abs(Math.sin(T * 6 + i * 1.3)) * (.4 + .6 * PULSE()); line3(rgba(PCOL[i % 5], .95), 3, [x + u * w, y + d + .01, .2], [x + u * w, y + d + .01, .2 + hh]); }
+    [[x + .6, y + .45], [x + 1.8, y + .45]].forEach(([cx, cy], i) => { const q = P(cx, cy, .96); g.save(); g.translate(q[0], q[1]); g.scale(1, .55); g.fillStyle = '#05060a'; g.beginPath(); g.arc(0, 0, S * cam.z * .32, 0, 7); g.fill();
+      g.strokeStyle = rgba('#e07cff', .9); g.lineWidth = 1.5; g.stroke(); const a = T * 5 * (i ? -1 : 1); g.strokeStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * S * cam.z * .3, Math.sin(a) * S * cam.z * .3); g.stroke(); g.restore(); });
+    for (let i = 0; i < 4; i++) { const u = (T * .5 + i / 4) % 1, q = P(10.7 + i * .45, 1.7, 1.3 + u * 2.2); g.fillStyle = rgba(PCOL[i], 1 - u); g.font = '700 14px system-ui'; g.fillText(i % 2 ? '♫' : '♪', q[0] + Math.sin(T * 3 + i) * 6, q[1]); } }]);
+}
+// spots : accrochés au plafond, le faisceau descend sur le sol libre ; les meubles devant passent devant le faisceau
+function partyBeams() {
+  const fl = vfloor(), R = FREE[fl], p = PULSE();
+  g.save(); g.globalCompositeOperation = 'lighter';
+  R.forEach((r, i) => { const fx = (r[0] + r[2]) / 2, fy = (r[1] + r[3]) / 2, u = .5 + .5 * Math.sin(T * (1.3 + i * .23) + i) * Math.cos(T * .7 + i), v = .5 + .5 * Math.cos(T * (1.1 + i * .19) + i * 2), [tx, ty] = inRect(r, u, v), col = PCOL[(i + Math.floor(T * 124 / 60 / 4)) % 5];
+    const top = P(fx, fy, RH - .05), b = P(tx, ty, 0), w = S * cam.z * (.85 + .2 * p);
+    const gr = g.createLinearGradient(top[0], top[1], b[0], b[1]); gr.addColorStop(0, rgba(col, .22)); gr.addColorStop(1, rgba(col, .04 + .05 * p)); g.fillStyle = gr;
+    g.beginPath(); g.moveTo(top[0] - 2, top[1]); g.lineTo(top[0] + 2, top[1]); g.lineTo(b[0] + w, b[1]); g.lineTo(b[0] - w, b[1]); g.closePath(); g.fill();
+    g.save(); g.translate(b[0], b[1]); g.scale(1, .55); const rg = g.createRadialGradient(0, 0, 0, 0, 0, w * 1.3); rg.addColorStop(0, rgba(col, .22 + .15 * p)); rg.addColorStop(1, rgba(col, 0)); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, w * 1.3, 0, 7); g.fill(); g.restore();
+    glow(top[0], top[1] + 1, 4, col, .7); });
+  // taches de couleur douces
+  for (let i = 0; i < 6; i++) { const r = R[i % R.length], [x, y] = inRect(r, .5 + .45 * Math.sin(T * .4 + i * 1.9), .5 + .45 * Math.cos(T * .33 + i)), col = PCOL[i % 5], q = P(x, y);
+    g.save(); g.translate(q[0], q[1]); g.scale(1, .55); const rr = S * cam.z * (.7 + .3 * p), gr = g.createRadialGradient(0, 0, 0, 0, 0, rr); gr.addColorStop(0, rgba(col, .2)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); g.restore(); }
+  g.restore();
+  // boîtiers des spots, au plafond
+  R.forEach((r, i) => { const t = P((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, RH - .05); g.fillStyle = 'rgba(20,16,30,.75)'; g.fillRect(t[0] - 2.5, t[1] - 2.5, 5, 3); });
+}
+// ═══ invités de la soirée : ils entrent par la baie, dansent, se déplacent, nagent, changent d'étage par l'escalier, et ressortent par la baie.
+// Emprise au sol des meubles [x0, y0, x1, y1, hauteur, profondeur] : sert à savoir, à chaque image, ce qui passe devant ou derrière un invité.
+function footprints(fl) {
+  const on = isOn, F = [];
+  if (fl === 'rdc') {
+    if (on('piscine')) F.push([.75, .55, 9.75, 4.25, .12, 7], [7.5, 5.2, 10.4, 7.0, .65, 11]);
+    if (on('jacuzzi')) F.push([2.45, 5.45, 5.55, 8.55, .1, 12]);
+    if (on('sauna')) F.push([11.4, .3, 14.0, 3.1, 2.6, 12.5]);
+    if (on('cave')) F.push([11.95, 6.75, 15.05, 7.85, 1.16, 15.5]);
+    F.push([.1, 4.6, 1.9, 8.6, 4.05, 8.5], [0, 9.23, 9.6, 9.37, 1, 16.4], [10.8, 9.23, 16, 9.37, 1, 16.4], [.05, 9.6, .95, 12.9, 2.6, 18], [3.2, 10.6, 6.2, 11.7, 1.1, 20], [8.5, 10.8, 11.9, 12.0, .8, 21],
+      [15.0, 5.1, 15.6, 5.7, 1.6, 18.5], [15.0, 12.1, 15.6, 12.7, 1.6, 24]);
+    if (party) F.push([.1, .1, .7, .65, 1.9, .9]);
+  } else {
+    F.push([2.2, .6, 5.6, 3.8, 1, 4], [1.55, .7, 2.1, 3.65, .9, 2.5], [.1, 9.0, 1.3, 12.5, 2.4, 11.2], [.1, 4.6, 1.9, 8.6, 0, 7], [8.43, 0, 8.57, 5.5, 1, 12], [8.43, 6.8, 8.57, 13, 1, 12],
+      [10.6, 5.0, 13.9, 8.6, 1.05, 16], [11.0, 10.4, 13.6, 12.46, 1.8, 22.5], [9.1, 11.9, 9.7, 12.5, 1.6, 22]);
+    if (isOn('ecran')) F.push([15.2, 4.6, 15.7, 7.8, 2.3, 19.5]);
+    if (party) F.push([9.4, 1.2, 9.95, 1.8, 1.8, 12.5], [12.9, 1.2, 13.45, 1.8, 1.8, 14.6], [.1, .1, .7, .65, 1.9, .9], [10.2, .5, 12.6, 2.2, 1.9, 13]);
+  }
+  return F;
+}
+const sbox = (x0, y0, x1, y1, z0, z1) => { const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].flatMap(([a, b]) => [P(a, b, z0), P(a, b, z1)]); return [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1]))]; };
+// profondeur d'un invité : juste après les meubles derrière lui qui le chevauchent à l'écran, avant ceux qui sont devant lui
+function personKey(fl, x, y, z = 0, h = 1.8) {
+  const me = sbox(x - .2, y - .2, x + .2, y + .2, z, z + h); let lo = 0, hi = 99;
+  footprints(fl).forEach(([x0, y0, x1, y1, fh, k]) => { const o = sbox(x0, y0, x1, y1, 0, fh); if (o[1] < me[0] || o[0] > me[1] || o[3] < me[2] || o[2] > me[3]) return;
+    if (x1 <= x - .2 + .01 || y1 <= y - .2 + .01 || (x0 < x && x < x1 && y0 < y && y < y1)) lo = Math.max(lo, k); else if (x0 >= x + .2 - .01 || y0 >= y + .2 - .01) hi = Math.min(hi, k); });
+  return Math.min(lo + 1.2, hi - .01);
+}
+// chemins : points de passage (sur le sol libre) et liaisons
+const NAV = {
+  rdc: { door: [13.6, 12.5], e1: [12.6, 10.15], c8: [14.2, 10.4], c9: [6.7, 7.0], c10: [14.9, 3.9], nL: [10.95, 6.1], n1: [10.75, 4.6], c1: [11.8, 4.6], c2: [13.3, 5.4], n4: [8.5, 4.7], c3: [6.4, 4.7], c4: [6.4, 8.9], c5: [8.9, 8.4], n8: [10.2, 8.6], n9: [10.2, 10.0], c6: [7.9, 10.2], c7: [7.6, 12.3], n12: [2.5, 8.89], sb: [1.0, 8.89], pe: [5.0, 4.5] },
+  etage: { tt: [1.0, 4.3], a1: [2.7, 4.3], d1: [5.0, 5.4], d2: [6.5, 7.6], a4: [7.8, 6.15], a5: [9.3, 6.15], a6: [9.6, 3.6], d3: [11.5, 3.6], d4: [13.8, 3.9], a12: [14.45, 4.5], a13: [14.45, 9.6], d5: [9.8, 9.6], d6: [12.4, 9.65], dj: [11.4, 2.75] } };
+const LINKS = { rdc: 'door-e1 door-c8 e1-c8 e1-n9 n8-nL nL-n1 n1-c1 c1-c2 c2-c10 c3-pe c3-c9 c9-c4 c4-c5 c5-n8 n8-n9 n9-c6 c6-c7 c4-n12 n12-sb', etage: 'tt-a1 a1-d1 d1-d2 d1-a4 d2-a4 a4-a5 a5-a6 a6-d3 d3-d4 d4-a12 a12-a13 a13-d6 d6-d5 a5-d5 d3-dj' };
+const SPOTS = { rdc: ['c1', 'c2', 'c3', 'c5', 'c6', 'c7', 'c8', 'c10'], etage: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'] };
+function route(fl, a, b) { const adj = {}; LINKS[fl].split(' ').forEach(e => { const [u, v] = e.split('-'); (adj[u] = adj[u] || []).push(v); (adj[v] = adj[v] || []).push(u); });
+  const prev = { [a]: null }, q = [a]; while (q.length) { const u = q.shift(); if (u === b) break; (adj[u] || []).forEach(v => { if (!(v in prev)) { prev[v] = u; q.push(v); } }); }
+  const out = []; for (let u = b; u; u = prev[u]) out.unshift(u); return out.map(n => NAV[fl][n]); }
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+let crowd = null, lastT = 0;
+// hors soirée : 4 invités au plus. En soirée : jusqu'à 10 personnes en tout, les fêtards arrivent par la porte et repartent quand la musique s'arrête.
+const EXTRA = [['kai', 'Kaï', 'h'], ['noor', 'Noor', 'f'], ['jax', 'Jax', 'h'], ['mika', 'Mika', 'f'], ['ravi', 'Ravi', 'h'], ['zoe', 'Zoé', 'f']];
+function spotFree(fl, n) { const [x, y] = NAV[fl][n]; return !crowd.some(q => !q.gone && q.fl === fl && (q.spot === n || Math.hypot(q.x - x, q.y - y) < BODY)); }
+function pickSpot(fl) { const L = SPOTS[fl].filter(n => spotFree(fl, n)); return L.length ? L[Math.floor(rnd() * L.length)] : SPOTS[fl][Math.floor(rnd() * SPOTS[fl].length)]; }
+// placed : déjà là quand on ouvre la scène (sinon il arrive par la porte)
+function mkGuest(id, extra, wait, placed) { const p = { id, extra, fl: 'rdc', x: 13.6, y: 13.4, z: 0, plan: [], what: 'arrive', wait, a: 0, gone: false, leaving: false };
+  crowd.push(p); p.spot = pickSpot('rdc');
+  if (placed) { [p.x, p.y] = NAV.rdc[p.spot]; p.wait = 0; p.a = 1; p.plan = [{ dance: 2 + rnd() * 8 }]; }
+  else p.plan = [{ walk: route('rdc', 'door', p.spot), what: 'arrive' }, { dance: 6 + rnd() * 6 }]; return p; }
+const regulars = () => (ST && ST.here || []).slice(0, 4);
+function initCrowd() { crowd = []; regulars().forEach(id => mkGuest(id, false, 0, true));
+  if (party) { EXTRA.slice(0, Math.max(0, 10 - regulars().length)).forEach(([id]) => mkGuest(id, true, 0, true)); const lou = crowd.find(p => p.id === 'lou'); if (lou && isOn('disco')) { lou.dj = true; lou.fl = 'etage'; [lou.x, lou.y] = NAV.etage.dj; } } }
+function syncCrowd() { crowd = crowd.filter(p => !p.gone);
+  // invités du jour : les nouveaux arrivent par la porte, ceux qu'on a laissés partir s'en vont
+  const R = regulars(); R.forEach(id => { const q = crowd.find(p => p.id === id); if (!q) mkGuest(id, false, .5); else if (q.leaving && !q.extra) { q.leaving = false; q.plan = []; } });
+  crowd.forEach(p => { if (!p.extra && !R.includes(p.id) && !p.leaving) { if (p.dj) { p.dj = false; p.fl = 'etage'; [p.x, p.y] = NAV.etage.d3; p.a = 1; } p.toDj = false; p.leaving = true; p.plan = []; } });
+  if (party) { const want = Math.max(0, 10 - R.length);
+    EXTRA.slice(0, want).forEach(([id], k) => { const q = crowd.find(p => p.id === id); if (!q) mkGuest(id, true, 2 + k * 3); else if (q.leaving) { q.leaving = false; q.plan = []; } });
+    const lou = crowd.find(p => p.id === 'lou' && !p.leaving && !p.extra); if (lou && isOn('disco') && !lou.dj && !lou.toDj) { lou.toDj = true; if (lou.plan[0] && lou.plan[0].dance != null) lou.plan = []; } }
+  else crowd.forEach(p => { if (p.extra && !p.leaving) { p.leaving = true; p.plan = []; }
+    if (p.dj) { p.dj = false; p.fl = 'etage'; p.x = 11.5; p.y = 3.6; p.z = 0; p.a = 1; p.plan = []; } p.toDj = false; }); }
+// prochaine envie d'un invité : danser ailleurs, aller nager, changer d'étage
+function nextPlan(p, stay) { const r = stay ? .5 + rnd() * .5 : rnd(), here = nearest(p); p.spot = null;
+  if (p.toDj) { p.plan = p.fl === 'rdc' ? [{ walk: route('rdc', here, 'sb'), what: 'rejoint les platines' }, { up: 1 }, { walk: route('etage', 'tt', 'dj'), what: 'rejoint les platines' }, { dj: 1 }] : [{ walk: route('etage', here, 'dj'), what: 'rejoint les platines' }, { dj: 1 }]; return; }
+  if (p.leaving) { p.plan = p.fl === 'rdc' ? [{ walk: route('rdc', here, 'door'), what: 's\'en va' }, { out: 1 }] : [{ walk: route('etage', here, 'tt'), what: 's\'en va' }, { down: 1 }, { walk: route('rdc', 'sb', 'door'), what: 's\'en va' }, { out: 1 }]; return; }
+  if (r < .12) { if (p.fl === 'rdc') p.plan = [{ walk: route('rdc', here, 'sb'), what: 'monte à l\'étage' }, { up: 1 }, { walk: route('etage', 'tt', SPOTS.etage[Math.floor(rnd() * SPOTS.etage.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }];
+    else p.plan = [{ walk: route('etage', here, 'tt'), what: 'descend' }, { down: 1 }, { walk: route('rdc', 'sb', SPOTS.rdc[Math.floor(rnd() * SPOTS.rdc.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }]; return; }
+  if (r < .3 && p.fl === 'rdc' && isOn('piscine')) { p.plan = [{ walk: route('rdc', here, 'pe'), what: 'va nager' }, { swim: 10 + rnd() * 6 }, { dance: 6 + rnd() * 4 }]; return; }
+  p.spot = pickSpot(p.fl); p.plan = [{ walk: route(p.fl, here, p.spot), what: 'se déplace' }, { dance: 8 + rnd() * 7 }]; }
+function los(fl, ax, ay, bx, by) { for (let i = 1; i < 10; i++) { const t = i / 10; if (!freeAt(fl, ax + (bx - ax) * t, ay + (by - ay) * t)) return false; } return true; }
+function nearest(p) { let best = null, bd = 1e9, any = null, ad = 1e9; Object.entries(NAV[p.fl]).forEach(([n, [x, y]]) => { const d = (x - p.x) ** 2 + (y - p.y) ** 2; if (d < ad) { ad = d; any = n; } if (d < bd && los(p.fl, p.x, p.y, x, y)) { bd = d; best = n; } }); return best || any; }
+// recalcule le chemin vers la même destination, depuis le point de passage visible le plus proche
+function reroute(p, s0) { const fin = s0.walk[s0.walk.length - 1], name = Object.keys(NAV[p.fl]).find(n => NAV[p.fl][n] === fin), h = nearest(p); if (name && los(p.fl, p.x, p.y, NAV[p.fl][h][0], NAV[p.fl][h][1])) s0.walk = route(p.fl, h, name); }
+// est-ce qu'un point est libre (aucun meuble, hors piscine/escalier pour qui y est) ?
+function freeAt(fl, x, y) { return !footprints(fl).some(([x0, y0, x1, y1]) => x > x0 - .25 && x < x1 + .25 && y > y0 - .25 && y < y1 + .25); }
+const BODY = .65; // place d'un invité au sol
+function others(p) { return crowd.filter(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === p.fl && !q.swimming && q.z === 0); }
+function stepCrowd(dt) {
+  syncCrowd(); stepMoves(dt); separate();
+}
+function separate() { const act = crowd.filter(q => !q.gone && !q.dj && q.wait <= 0 && !q.swimming && q.z === 0);
+  for (let it = 0; it < 3; it++) for (let a = 0; a < act.length; a++) for (let c = a + 1; c < act.length; c++) { const A = act[a], B = act[c]; if (A.fl !== B.fl) continue;
+    let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); if (d >= BODY) continue; if (d < .01) { dx = 1; dy = 0; d = 1; }
+    const push = (BODY - d) / 2 + .001, ux = dx / d * push, uy = dy / d * push;
+    const okA = freeAt(A.fl, A.x - ux * 2, A.y - uy * 2), okB = freeAt(B.fl, B.x + ux * 2, B.y + uy * 2);   // on ne pousse jamais quelqu'un dans un meuble
+    if (okA && okB) { A.x -= ux; A.y -= uy; B.x += ux; B.y += uy; } else if (okA) { A.x -= ux * 2; A.y -= uy * 2; } else if (okB) { B.x += ux * 2; B.y += uy * 2; } } }
+// passages étroits (une personne à la fois) : le couloir entre le jacuzzi et le muret, la porte du muret
+const NARROW = [[.4, 8.35, 5.9, 9.25], [9.3, 8.85, 11.1, 9.8]];
+const zoneOf = (fl, x, y) => fl !== 'rdc' ? -1 : NARROW.findIndex(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1);
+const inCorr = (x, y) => zoneOf('rdc', x, y) === 0;
+function zoneBusy(p, z) { return crowd.some(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === 'rdc' && ((q.z === 0 && !q.swimming && zoneOf('rdc', q.x, q.y) === z) || (z === 0 && q.plan[0] && q.plan[0].down && q.plan[0].t > 0))); }
+function corrBusy(p) { return zoneBusy(p, 0); }
+function stairsBusy(p) { return crowd.some(q => q !== p && !q.gone && q.plan[0] && (q.plan[0].up || q.plan[0].down) && q.plan[0].t > 0 && q.plan[0].t < 1.8); }
+function stepMoves(dt) {
+  crowd.forEach(p => { if (p.gone) return; if (p.wait > 0) { p.wait -= dt; return; }
+    if (p.dj) return;   // aux platines : c'est la cabine qui la dessine
+    const c0 = p.plan[0]; if (!party && !p.leaving && !(c0 && (c0.walk || c0.up || c0.down || c0.swim != null))) { p.what = 'discute'; return; }   // hors soirée : ils finissent leur trajet, puis discutent sur place
+    if (!p.plan.length) nextPlan(p); const s0 = p.plan[0];
+    if (s0.dj) { p.dj = true; p.toDj = false; p.plan.shift(); return; }
+    if (s0.walk) { const tgt = s0.walk[0]; if (!tgt) { p.plan.shift(); return; } const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy), v = 1.3 * dt; p.what = s0.what; p.a = Math.min(1, p.a + dt * 2);
+      const last = s0.walk.length === 1, near = others(p);
+      if (last && d < 1.0 && near.some(q => Math.hypot(q.x - tgt[0], q.y - tgt[1]) < BODY)) { p.plan.shift(); p.plan.unshift({ dance: 4 + rnd() * 3 }); return; } // place prise : il danse un peu plus loin
+      if (!last && d < 1.3 && near.some(q => !(q.plan[0] && q.plan[0].walk) && Math.hypot(q.x - tgt[0], q.y - tgt[1]) < BODY) && los(p.fl, p.x, p.y, s0.walk[1][0], s0.walk[1][1])) { s0.walk.shift(); return; }   // point de passage occupé : on file au suivant
+      // il ne se rapproche pas de son but (il longe un mur, il hésite) : il recalcule son chemin depuis un point visible
+      if (!p.prog || p.prog.tgt !== tgt || d < p.prog.d - .3) p.prog = { tgt, d, t: 0 }; else if ((p.prog.t += dt) > 3) { p.prog = null; reroute(p, s0); if (s0.walk[0] === tgt && !los(p.fl, p.x, p.y, tgt[0], tgt[1])) { const h = nearest(p); s0.walk.unshift(NAV[p.fl][h]); } return; }
+      if (d <= v || (!last && d < .45 && los(p.fl, p.x, p.y, s0.walk[1][0], s0.walk[1][1]))) { if (d <= v) { p.x = tgt[0]; p.y = tgt[1]; } s0.walk.shift(); if (!s0.walk.length) p.plan.shift(); return; }   // point de passage atteint (sur sa voie, pas besoin d'être pile dessus)
+      // chacun marche sur sa voie de droite : on peut croiser quelqu'un dans un passage sans se rentrer dedans
+      const ux = dx / d, uy = dy / d, LANE = last ? 0 : .3, ox = -uy * LANE, oy = ux * LANE;
+      let gx = tgt[0], gy = tgt[1]; if (LANE && freeAt(p.fl, gx + ox, gy + oy) && freeAt(p.fl, p.x + ox * .5, p.y + oy * .5)) { gx += ox; gy += oy; }
+      let mx = gx - p.x, my = gy - p.y; const ml0 = Math.hypot(mx, my) || 1; mx /= ml0; my /= ml0; p.ux = ux; p.uy = uy;
+      { const here = zoneOf(p.fl, p.x, p.y); for (const k of [.4, .8, 1.3]) { const zn = zoneOf(p.fl, p.x + mx * k, p.y + my * k); if (zn >= 0 && here !== zn && zoneBusy(p, zn)) { p.what = 'attend'; p.ux = 0; p.uy = 0; p.waitZ = (p.waitZ || 0) + dt;
+        if (p.waitZ > 5 && !p.plan.some(st => st.out || st.dj)) { p.waitZ = 0; p.plan = []; nextPlan(p, true); return; }   // trop de monde : il change d'idée
+        // on attend à l'écart : si quelqu'un sort du passage vers nous, on recule un peu
+        const out = near.find(q => zoneOf(q.fl, q.x, q.y) === zn && Math.hypot(q.x - p.x, q.y - p.y) < BODY * 2.2); if (out) { const ax = p.x - out.x, ay = p.y - out.y, al = Math.hypot(ax, ay) || 1, nx = p.x + ax / al * v * .6, ny = p.y + ay / al * v * .6; if (freeAt(p.fl, nx, ny)) { p.x = nx; p.y = ny; } }
+        return; } } }   // passage occupé : on attend son tour
+      const pi = crowd.indexOf(p), walking = q => q.plan[0] && q.plan[0].walk && (q.ux || q.uy);
+      // face à face dans un passage étroit : l'un des deux recule et laisse passer (vers l'escalier, c'est celui qui y va qui recule)
+      { const zh = zoneOf(p.fl, p.x, p.y); if (zh >= 0 && !s0.back) { const opp = near.find(q => zoneOf(q.fl, q.x, q.y) === zh && walking(q) && q.ux * ux + q.uy * uy < -.3 && (q.x - p.x) * ux + (q.y - p.y) * uy > 0 && Math.hypot(q.x - p.x, q.y - p.y) < 3);
+        if (opp && (zh === 0 ? ux < 0 : pi > crowd.indexOf(opp))) { p.plan.unshift({ walk: [zh === 0 ? [7.6, 8.0] : (uy < 0 ? [10.2, 10.5] : [10.2, 8.1])], what: 'laisse passer', back: true }); return; } } }
+      // qui est juste devant ?
+      const ahead = near.filter(q => { const rx = q.x - p.x, ry = q.y - p.y, al = rx * mx + ry * my, lat = Math.abs(rx * my - ry * mx); return al > 0 && al < BODY * 1.4 && lat < BODY * .95; });
+      let block = null;
+      const patient = (p.wait2 || 0) < 2;   // après 2 s d'attente, on n'attend plus : on contourne
+      for (const q of ahead) { if (patient && walking(q)) { const dot = q.ux * mx + q.uy * my;
+          if (dot < -.3) continue;                                  // il vient en face : chacun sur sa voie
+          if (dot > .5) { p.wait2 = (p.wait2 || 0) + dt; return; }  // même sens : on le suit
+          if (crowd.indexOf(q) < pi) { p.wait2 = (p.wait2 || 0) + dt; return; } }   // il traverse : le premier arrivé passe
+        block = block || q; }
+      let step = null; const v2 = v, can = (cx, cy, furn = true) => { const nx = p.x + cx * v2, ny = p.y + cy * v2; return (!furn || freeAt(p.fl, nx, ny)) && near.every(q => { if (walking(q) && q.ux * cx + q.uy * cy < -.3) return Math.hypot(q.x - nx, q.y - ny) > .45; const n = Math.hypot(q.x - nx, q.y - ny); return n >= BODY || n >= Math.hypot(q.x - p.x, q.y - p.y) - 1e-4 || (q.x - p.x) * cx + (q.y - p.y) * cy < 0; }); };   // on ne se rapproche jamais de quelqu'un devant soi
+      if (!block && can(mx, my)) step = [mx, my];
+      else { const side = p.side || (rnd() < .5 ? 1 : -1); for (const a of [.5, .9, 1.3, 1.6]) for (const sg of [side, -side]) { const c = Math.cos(a * sg), sn = Math.sin(a * sg), cx = mx * c - my * sn, cy = mx * sn + my * c; if (!step && can(cx, cy)) { step = [cx, cy]; p.side = sg; } } }
+      if (!step && !block && !freeAt(p.fl, p.x, p.y) && can(ux, uy, false)) step = [ux, uy];   // le long d'un meuble : on suit le chemin
+      if (step) { p.x += step[0] * v; p.y += step[1] * v; p.stuck = 0; p.waitZ = 0; p.wait2 = Math.max(0, (p.wait2 || 0) - dt * 2); }
+      else { p.stuck = (p.stuck || 0) + dt;
+        if (p.stuck > .8 && block) { if (party && !block.leaving && block.plan[0] && block.plan[0].dance != null) { block.plan = []; nextPlan(block); }   // quelqu'un danse sur le passage : il va danser plus loin
+          else if (!walking(block) && block.what !== 'attend') { const bx = block.x - p.x, by = block.y - p.y, bl = Math.hypot(bx, by) || 1; for (const sg of [1, -1]) { const nx = block.x - by / bl * .05 * sg + bx / bl * .02, ny = block.y + bx / bl * .05 * sg + by / bl * .02; if (freeAt(block.fl, nx, ny) && zoneOf(block.fl, nx, ny) < 0) { block.x = nx; block.y = ny; break; } } } }   // il se décale pour laisser passer
+        if (p.stuck > 2 && p.stuck - dt <= 2) reroute(p, s0);
+        if (p.stuck > 4) { p.stuck = 0; if (!p.plan.some(st => st.up || st.down || st.out || st.dj)) p.plan = [{ dance: 2 + rnd() * 2 }]; } }
+      if ((p.wait2 || 0) > 6) { p.wait2 = 0; p.stuck = 0; if (!p.plan.some(st => st.up || st.down || st.out || st.dj)) p.plan = [{ dance: 1.5 + rnd() * 2 }]; } }
+    else if (s0.dance != null) { p.what = 'danse'; s0.dance -= dt; if (s0.dance <= 0) p.plan.shift(); }
+    else if (s0.swim != null) { s0.t = (s0.t || 0) + dt; p.what = 'nage'; s0.swim -= dt; if (s0.swim <= 0) { p.swimming = false; p.x = 5.0; p.y = 4.5; p.plan.shift(); } else { p.swimming = true; const k = crowd.indexOf(p), u = (s0.t * .12 + k * .37) % 2, f = u < 1 ? u : 2 - u; p.x = 1.8 + f * 6.8; p.y = 1.25 + (k % 4) * .8 + .15 * Math.sin(s0.t * .5); p.dir = u < 1 ? 1 : -1; } }
+    else if (s0.up || s0.down) { if (!s0.t && (stairsBusy(p) || (s0.down && corrBusy(p)))) { p.what = 'attend'; p.waitZ = (p.waitZ || 0) + dt; if (p.waitZ > 6 && !p.plan.some(st => st.out || st.dj)) { p.waitZ = 0; p.plan = []; nextPlan(p, true); } return; } p.waitZ = 0; s0.t = (s0.t || 0) + dt; const k = Math.min(1, s0.t / 3.2);  // 3 s sur l'escalier
+      if (s0.up) { if (k < .55) { const u = k / .55; p.fl = 'rdc'; p.x = 1.0; p.y = 8.95 - u * 4.1; p.z = u * 3.6; p.a = u > .85 ? (1 - u) / .15 : 1; } else { const u = (k - .55) / .45; p.fl = 'etage'; p.x = 1.0; p.y = 5.1 - u * .8; p.z = -.6 + u * .6; p.a = u; } p.what = 'monte à l\'étage'; }
+      else { if (k < .45) { const u = k / .45; p.fl = 'etage'; p.x = 1.0; p.y = 4.3 + u * .8; p.z = -u * .6; p.a = 1 - u; } else { const u = (k - .45) / .55; p.fl = 'rdc'; p.x = 1.0; p.y = 4.85 + u * 4.1; p.z = 3.6 * (1 - u); p.a = Math.min(1, u / .15); } p.what = 'descend'; }
+      if (k >= 1) { p.z = 0; p.a = 1; p.plan.shift(); } }
+    else if (s0.out) { p.a -= dt * 1.5; p.y += dt * .6; if (p.a <= 0) p.gone = true; } }); }
+function swimmer(x, y, col, skin, label, dir) { const q = P(x, y, .05), s = S * cam.z;
+  for (let i = 0; i < 3; i++) { const r = ((T * .8 + i / 3) % 1); g.save(); g.translate(q[0], q[1]); g.scale(1, .55); g.strokeStyle = `rgba(255,255,255,${.5 * (1 - r)})`; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, s * (.3 + r * .9), 0, 7); g.stroke(); g.restore(); }
+  const b = P(x - dir * .55, y, .02); g.lineCap = 'round'; g.strokeStyle = rgba(col, .55); g.lineWidth = s * .32; g.beginPath(); g.moveTo(...q); g.lineTo(...b); g.stroke();
+  const arm = Math.sin(T * 5), ah = P(x + dir * .35, y + .25 * arm, .1 + .15 * Math.max(0, arm)); g.strokeStyle = rgba(col, .9); g.lineWidth = s * .1; g.beginPath(); g.moveTo(...q); g.lineTo(...ah); g.stroke();
+  g.fillStyle = skin; g.beginPath(); g.arc(q[0], q[1] - s * .05, s * .2, 0, 7); g.fill();
+  g.font = '800 10px system-ui'; g.textAlign = 'center'; g.fillStyle = rgba(col, .95); g.fillText('nage', q[0], q[1] - s * .55); g.fillStyle = '#fff'; g.fillText(label, q[0], q[1] - s * .3); g.textAlign = 'start'; }
+function partyGuests(items) {
+  if (!crowd) initCrowd(); const dt = Math.min(.1, Math.max(0, T - lastT)); lastT = T; stepCrowd(dt); const fl = vfloor();
+  crowd.forEach((p, k) => { if (p.gone || p.wait > 0 || p.fl !== fl) return; if (party && p.id === 'lou' && false) return;
+    if (p.dj) return; const ex = EXTRA.find(e => e[0] === p.id), c = ex ? null : ST.contacts.find(x => x.id === p.id); if (!c && !ex) return; const seed = [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0), gen = ex ? ex[2] : genre(p.id);
+    const col = GCOL[gen], skin = gen === 'r' ? '#b8c4d0' : SKINS[seed % SKINS.length], name = ex ? ex[1].toUpperCase() : c.name.split(' ')[0].replace(/[«»"]/g, '').toUpperCase();
+    if (p.swimming) { items.push([7.05, () => swimmer(p.x, p.y, col, skin, name, p.dir || 1)]); return; }
+    const onStairs = p.z !== 0, dancing = p.what === 'danse', bx = p.x + (dancing ? .08 * Math.sin(T * 3.1 + seed) : 0), by = p.y + (dancing ? .08 * Math.cos(T * 2.3 + seed) : 0);
+    const key = onStairs ? (fl === 'rdc' ? 8.6 : 7.05) : personKey(fl, bx, by), bob = dancing ? .18 * PULSE() : (p.what === 'discute' ? 0 : .05 * Math.abs(Math.sin(T * 8)));
+    items.push([key, () => { g.save(); g.globalAlpha = Math.max(0, Math.min(1, p.a)); person(bx, by, p.z + bob, name, col, skin, 'g' + k, 'stand', p.what); g.restore(); }]); });
+}
+// par-dessus : pénombre, boule à facettes et reflets en hauteur, lasers de la cabine vers le haut des murs
+function partyFx() {
+  const rdc = vfloor() === 'rdc', p = PULSE();
+  g.save(); poly([P(0, RD), P(0, RD, RH), P(0, 0, RH), P(RW, 0, RH), P(RW, 0), P(RW, RD)]); g.clip();
+  g.restore(); g.save(); poly([P(0, RD), P(0, RD, RH), P(0, 0, RH), P(RW, 0, RH), P(RW, 0), P(RW, RD)]); g.clip(); partyBeams(); g.globalCompositeOperation = 'lighter';
+  // reflets de la boule : seulement en haut des murs (au-dessus des meubles et de l'escalier)
+  for (let i = 0; i < 60; i++) { const a = i * 2.399 + T * .6, z = 3.4 + ((i * 13) % 16) / 10, q = i % 2 ? P(.02, ((a * 1.7) % RD + RD) % RD, z) : P(((a * 2.3) % RW + RW) % RW, .02, z);
+    if (Math.sin(T * 5 + i) > -.2) { g.fillStyle = rgba(PCOL[i % 5], .8); g.fillRect(q[0] - 1.5, q[1] - 1, 3, 2); } }
+  // lasers depuis la cabine (étage), dirigés vers le haut des murs : ils passent au-dessus de tout
+  if (!rdc) { const o = P(11.4, 1.75, 1.0); for (let i = 0; i < 6; i++) { const a = Math.sin(T * 1.3 + i) * .5 + .5, t = P(8.8 + a * 6.8, .02, 3.6 + .9 * Math.abs(Math.sin(T * 1.4 + i))); // vers le haut de la baie, au-dessus du salon seulement
+    g.strokeStyle = rgba(i % 3 ? '#7cf29a' : '#ff3fa4', .5 + .35 * p); g.lineWidth = 1.2; g.beginPath(); g.moveTo(...o); g.lineTo(...t); g.stroke(); } }
+  g.restore();
+}
+
+function drawVilla(items) { (vfloor() === 'rdc' ? villaRdc : villaEtage)(items); partyFurniture(items); items.push([30, vdrone]);
+  if (party) robotItem = null; if (here()) partyGuests(items); }   // à la villa, les invités vont et viennent (jusqu'à 4, et 10 personnes en soirée)
 // ── rez-de-chaussée : spa (piscine, jacuzzi, sauna, transats, cave) / cuisine + salle à manger, escalier
 function villaRdc(items) {
   room({ floor: '#c8c0b0', grid: '#ffd27a', wallX: '#241e1a', wallY: '#1c1612', base: '#ffd27a' });
@@ -512,6 +751,14 @@ function villaRdc(items) {
     for (let i = 0; i < 10; i++) { const q = P(12.2 + i * .27, 7.8, .3 + (i % 3) * .25); g.fillStyle = i % 2 ? '#7a1a2a' : '#2a4a1a'; g.fillRect(q[0] - 2, q[1] - 6, 4, 8); } }]);
   // escalier vers l'étage (on le touche pour monter)
   items.push([8.5, () => { for (let i = 0; i < 8; i++) box(.1, 8.1 - i * .5, i * .45, 1.8, .5, .45, '#8a6a4a', { line: '#ffd27a' }); hitPts('escalier', [P(.1, 4.6, 3.6), P(1.9, 8.6, 0)]); label3(1.0, 5.0, 4.0, '▲ ÉTAGE'); }]);
+  // entrée en bas à droite, sur la façade du bas, juste à gauche du grand palmier : porte vitrée semi-transparente
+  items.push([23.8, () => { const x0 = 13.0, x1 = 14.2, open = crowd && crowd.some(p => !p.gone && p.fl === 'rdc' && p.y > 11.5 && p.x > x0 - .7 && p.x < x1 + .7) ? 1 : 0;
+    poly([P(x0 - .1, 12.0), P(x1 + .1, 12.0), P(x1 + .1, RD), P(x0 - .1, RD)], rgba('#ffd27a', .12), rgba('#ffd27a', .35), 1);                 // paillasson
+    box(x0 - .18, RD - .12, 0, .18, .12, 2.6, '#2a2220', { line: '#ffd27a' }); box(x1, RD - .12, 0, .18, .12, 2.6, '#2a2220', { line: '#ffd27a' }); box(x0 - .18, RD - .12, 2.6, x1 - x0 + .36, .12, .2, '#2a2220', { line: '#ffd27a' });
+    const a = open * 1.1, hx = x0, hy = RD - .06, ex = hx + Math.cos(a) * 1.2, ey = hy - Math.sin(a) * 1.2;                                        // battant vitré qui pivote vers l'intérieur
+    poly([P(hx, hy, 0), P(ex, ey, 0), P(ex, ey, 2.55), P(hx, hy, 2.55)], 'rgba(120,220,255,.16)', rgba('#9ff0ff', .85), 1.5);
+    line3(rgba('#ffffff', .35), 1, [hx + (ex - hx) * .25, hy + (ey - hy) * .25, 2.2], [hx + (ex - hx) * .55, hy + (ey - hy) * .55, 1.6]); line3(rgba('#9ff0ff', .7), 2, [hx + (ex - hx) * .85, hy + (ey - hy) * .85, 1.1], [hx + (ex - hx) * .85, hy + (ey - hy) * .85, 1.5]);
+    neonLine('#ffd27a', 2, [x0 - .18, RD - .06, 2.8], [x1 + .18, RD - .06, 2.8]); label3((x0 + x1) / 2, RD - .06, 3.15, 'ENTRÉE'); }]);
   items.push([16.4, () => { wallSeg(0, 9.3, 9.6, 9.3, 1.0, '#3a3030', '#ffd27a'); wallSeg(10.8, 9.3, RW, 9.3, 1.0, '#3a3030', '#ffd27a'); }]);
   items.push([18, () => { box(.05, 9.6, 0, .9, 3.3, .95, '#e8e4dc', { line: '#ffd27a' }); box(.03, 9.6, .95, .94, 3.3, .06, '#ffffff'); box(.05, 11.9, 0, .9, 1.0, 2.6, '#c8ccd4', { line: '#ffd27a' }); }]);
   items.push([20, () => { box(3.2, 10.6, 0, 3.0, 1.1, .95, '#e8e4dc', { line: '#ffd27a', id: 'cuisine' }); box(3.15, 10.55, .95, 3.1, 1.2, .06, '#ffffff');
@@ -581,8 +828,8 @@ function villaEtage(items) {
   items.push([11.2, () => { vase(.5, 9.4, 2.4, '#b98cff', .3); box(.6, 11.6, 2.4, .5, .4, .15, '#ffd27a'); }]);
   items.push([23, () => { vase(11.3, 10.7, .8, '#7cf29a', .25); }]);
   items.push([22, () => palm(9.4, 12.2)]);
-  robot(0, 0, 0, 0, [[2.5, 8.0], [2.5, 4.8], [7.6, 4.8], [7.6, 6.15], [9.6, 6.15], [9.6, 9.4], [14.6, 9.4], [14.6, 3.6], [9.6, 3.6]],
-    (x, y) => x < 8.5 ? cl(x + y, 4.5, 10.9) : y >= 9 ? cl(x + y, 16.1, 22.4) : x >= 14.2 ? cl(x + y, 16.1, 19.4) : cl(x + y, 12.1, 15.9)); items.push([14.5, () => palm(15.3, 1.0)]);
+  robot(0, 0, 0, 0, [[2.5, 8.0], [2.5, 4.8], [7.6, 4.8], [7.6, 6.15], [9.6, 6.15], [9.6, 9.4], [14.4, 9.4], [14.4, 3.6], [9.6, 3.6]],
+    (x, y) => x < 8.5 ? cl(x + y, 4.5, 10.9) : y >= 9 ? cl(x + y, 16.1, 22.4) : x >= 14.2 ? cl(x + y, 16.1, 19.4) : cl(x + y, 12.1, 15.9));
 }
 
 // ═══════════ boucle
@@ -593,8 +840,9 @@ function draw() {
   bg.addColorStop(0, shade('#10243a', .6 + A * .6)); bg.addColorStop(1, '#03060a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const items = [];
   ({ capsule: drawCapsule, studio: drawStudio, loft: drawLoft, villa: drawVilla })[homeId](items);
-  if (robotItem && homeId !== 'capsule') items.push(robotItem);
-  items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
+  if (robotItem && homeId !== 'capsule' && !(homeId === 'villa' && party)) items.push(robotItem);
+  if (homeId === 'villa' && party) { g.fillStyle = 'rgba(8,0,20,.0)'; const it = items.filter(i => i !== robotItem); it.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); g.fillStyle = `rgba(8,0,20,${.28 - .08 * PULSE()})`; g.fillRect(0, 0, W, H); partyFx(); }
+  else items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (A < .6) { g.fillStyle = `rgba(10,0,30,${(.6 - A) * .35})`; g.fillRect(0, 0, W, H); }
   if (meteo === 4) { g.fillStyle = `rgba(80,255,200,${.03 + .03 * Math.sin(T * 9)})`; g.fillRect(0, 0, W, H); }
   g.fillStyle = 'rgba(0,0,0,.06)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
@@ -629,18 +877,22 @@ const INFO = {
   cave: ['Cave à vins', 'Des crus d\'avant la Chute. Tes invités adorent : affinité +2.', 'Déboucher'],
   drone: ['Drone majordome', 'Il veille sur toi. En cas de crise, tes frais de clinique baissent de 30 %.', 'Merci'],
   ecran: ['Écran géant', 'Les flux de toute la ville en direct. Gigs +5 % d\'eddies.', 'Zapper'],
+  disco: ['Cabine DJ', 'Son & lumières : pendant la soirée, chaque invité gagne +3 d\'affinité.', 'Monter le son'],
   table_v: ['Salle à manger', 'Une table pour six, vue sur la mer.', 'S\'asseoir'],
   dressing: ['Dressing', 'Tes tenues, rangées par quartier.', 'Fermer'],
 };
 const $ = id => document.getElementById(id), panel = $('panel');
 let pAct = null;
-const send = a => { try { if (window.CD && CD.act) CD.act(JSON.stringify(a)); } catch (e) { } };
+const send = a => { try { if (window.CD && CD.act) CD.act(JSON.stringify(a)); } catch (e) { }
+  if (!window.CD && ST) { if (a.a === 'fete') { ST.fete = !ST.fete; paint(); } if (a.a === 'leave' && a.c) { ST.here = (ST.here || []).filter(x => x !== a.c); paint(); } } };   // aperçu hors jeu
 const mine = id => hs(id).mode !== '', here = () => ST && ST.cur === homeId;
 const listed = () => Object.keys(HOMES).filter(k => view === 'agence' ? hs(k).mode !== 'own' : mine(k));
 function setView(v) { view = v; const l = listed(); if (!l.length && v === 'agence') view = 'home'; const L = listed(); select(L.includes(ST && ST.cur) ? ST.cur : (L[0] || 'capsule')); }
 const guestC = () => ST && ST.guest && ST.contacts.find(c => c.id === ST.guest);
 const guestLabel = () => { const c = guestC(); return c ? c.name.split(' ')[0].replace(/[«»"]/g, '').toUpperCase() : ''; };
 function show(id) {
+  if (/^g\d+$/.test(id) && crowd) { const p = crowd[+id.slice(1)]; if (p) { const ex = EXTRA.find(e => e[0] === p.id), c = ex ? { name: ex[1] + ' (invité·e de la soirée)' } : ST.contacts.find(x => x.id === p.id); if (!c) return;
+    toast(c.name, 'En ce moment : ' + p.what + '.' + (ex ? '' : ' Affinité ' + c.aff + '.'), 'Lui demander de partir', () => { if (ex) { p.leaving = true; p.plan = []; } else send({ a: 'leave', c: p.id }); }); } return; }
   if (id === 'guest') { const c = guestC(); if (c) { const a = actsHere()[actI]; toast(c.name, 'Passe la soirée chez toi' + (a ? ' et ' + a[5] : '') + '. Affinité ' + c.aff + '.', 'Lui demander de partir', () => send({ a: 'leave' })); } return; }
   if (id === 'escalier') { vfl = vfl === 'rdc' ? 'etage' : 'rdc'; actI = -1; paint(); return; }
   const i = INFO[id]; if (!i) return; let d = i[1], btn = i[2], act = null;
@@ -664,6 +916,8 @@ function paint() {
   $('sub').innerHTML = (s.mode === 'own' ? '<b>À toi</b>' : s.mode === 'rent' ? `<b>Loué · ${fmt(H0.rent)} €$/sem</b>` : `<b>${fmt(H0.rent)} €$/sem</b> · achat ${fmt(s.buy)} €$`) + ` · ${H0.m2} m²` + (H0.lv > 1 ? ` · niveau ${H0.lv}` : '');
   $('cPhase').textContent = PH[phaseI]; $('cMeteo').textContent = (METEO[meteo] || '') + (ST && ST.wend != null ? ` · jusqu'à ${ST.wend} h` : '');
   $('cFloor').style.display = homeId === 'villa' ? '' : 'none'; $('cFloor').textContent = vfl === 'rdc' ? '▲ Monter à l\'étage' : '▼ Descendre au rez-de-chaussée';
+  party = !!(ST && ST.fete) && here() && homeId === 'villa' && isOn('disco');
+  $('cParty').style.display = homeId === 'villa' && here() && isOn('disco') ? '' : 'none'; $('cParty').textContent = party ? '♫ Soirée en cours · couper' : '♫ Lancer la soirée'; $('cParty').classList.toggle('on', party);
   const inv = H0.invites;
   $('cGuest').textContent = !here() ? '' : !inv ? '♥ Trop petit pour inviter' : st.inv >= inv ? `♥ Visites du jour ${st.inv}/${inv}` : `♥ Inviter (${st.inv}/${inv})`;
   $('cGuest').classList.toggle('off', !inv || st.inv >= inv);
@@ -709,6 +963,7 @@ $('bot').onclick = e => { if (e.target.closest('[data-slot]')) { send({ a: 'slot
 // aperçu hors jeu seulement : dans l'appli et le site, l'heure et la météo sont celles de la carte (changent toutes les 3 h)
 if (!window.CD) { $('cPhase').onclick = () => { phaseI = (phaseI + 1) % 3; paint(); }; $('cMeteo').onclick = () => { meteo = (meteo + 1) % 5; paint(); }; }
 $('cFloor').onclick = () => show('escalier');
+$('cParty').onclick = () => send({ a: 'fete' });
 $('cGuest').onclick = () => { const st = ST; if (!st || !here()) return;
   if (!H0.invites) { toast('Pas de place', `Dans ${H0.m2} m², tu ne peux recevoir personne. Il faudra un logement plus grand.`); return; }
   if (st.inv >= H0.invites) { toast('Assez de visites', 'Reviens demain pour inviter quelqu\'un d\'autre.'); return; }
@@ -743,6 +998,9 @@ function update(st, msg) {
 }
 resize(); paint(); requestAnimationFrame(draw);
 // aperçu hors jeu (ouvert directement dans un navigateur)
-if (!window.CD) setTimeout(() => { if (!ST) boot({ eddies: 3000, level: 30, cur: '', due: 0, own: [], inv: 0, guest: '', guests: 0, phase: 3, weather: 1, caps: {},
-  homes: Object.keys(HOMES).map(id => ({ id, mode: '', extra: 0, on: [], paid: 0, buy: HOMES[id].buy })), contacts: [] }); }, 400);
+if (!window.CD) setTimeout(() => { if (ST) return;
+  const C = [{ id: 'lou', name: 'Lou « Néon » Batista', aff: 42 }, { id: 'tib', name: 'Tib « Fusible »', aff: 31 }, { id: 'sora', name: 'Sora', aff: 20 }, { id: 'selin', name: 'Selin Varga', aff: 18 }];
+  boot({ eddies: 52000, level: 31, cur: 'villa', due: 0, own: [], inv: 4, guest: 'selin', here: ['lou', 'tib', 'sora', 'selin'], fete: true, guests: 4, phase: 3, weather: 0, wend: 21, caps: {}, contacts: C,
+    homes: Object.keys(HOMES).map(id => ({ id, mode: id === 'villa' ? 'own' : '', extra: 3, on: id === 'villa' ? ['piscine', 'jacuzzi', 'sauna', 'cave', 'drone', 'king', 'ecran', 'salle', 'disco'] : [], paid: 0, buy: HOMES[id].buy })) });
+  }, 300);
 </script></body></html>
