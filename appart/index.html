@@ -113,7 +113,11 @@ function box(x, y, z, w, d, h, col, o = {}) {
   poly(left, shade(col, k * .62), line, .8); poly(right, shade(col, k * .8), line, .8); poly(top, o.top || shade(col, k * 1.05), line, .8);
   if (o.id) hitPts(o.id, [...top, ...left, ...right]);
 }
-function glow(x, y, r, col, a) { if (r <= 0) return; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(col, Math.min(1, a))); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// halo lumineux : un dégradé préparé une fois par couleur, puis simplement redessiné (bien plus léger que de recréer un dégradé à chaque image)
+const BLOBS = {};
+function blob(col) { let c = BLOBS[col]; if (c) return c; c = BLOBS[col] = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, rgba(col, 1)); gr.addColorStop(1, rgba(col, 0)); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c; }
+function glow(x, y, r, col, a) { if (r <= 0 || a <= 0) return; const ga = g.globalAlpha; g.globalAlpha = ga * Math.min(1, a); g.drawImage(blob(col), x - r, y - r, r * 2, r * 2); g.globalAlpha = ga; }
 function onWallX(y, z, fn) { const s = S * cam.z, o = P(0.02, y, z); g.save(); g.setTransform(DPR * .866 * s, DPR * -.5 * s, 0, DPR * -.95 * s, DPR * o[0], DPR * o[1]); g.scale(1, -1); fn(); g.restore(); }
 function onWallY(x, z, fn) { const s = S * cam.z, o = P(x, 0.02, z); g.save(); g.setTransform(DPR * .866 * s, DPR * .5 * s, 0, DPR * -.95 * s, DPR * o[0], DPR * o[1]); g.scale(1, -1); fn(); g.restore(); }
 function line3(col, w, ...pts) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => { const q = P(...p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.stroke(); }
@@ -464,7 +468,7 @@ function water(x, y, z, w, d, col = '#3ad0ff') {
   for (let i = 0; i < 4; i++) { const lx = x + w * (i + .5) / 4, lc = typeof party !== 'undefined' && party ? PCOL[(i + Math.floor(T * 124 / 60 / 2)) % 5] : '#bff8ff';
     [[lx, y + .1], [lx, y + d - .1]].forEach(([px, py]) => { const q = P(px, py, z); glow(q[0], q[1], S * cam.z * (1.1 + (party ? .3 * PULSE() : 0)), lc, .35 + .15 * Math.sin(T * 2 + i)); }); }
   // néon qui fait le tour du bassin, juste sous la margelle : en soirée, les couleurs défilent tout autour
-  if (typeof party !== 'undefined' && party) { const e = .07, L = [[x + e, y + e], [x + w - e, y + e], [x + w - e, y + d - e], [x + e, y + d - e], [x + e, y + e]], per = 2 * (w + d), seg = 64;
+  if (typeof party !== 'undefined' && party) { const e = .07, L = [[x + e, y + e], [x + w - e, y + e], [x + w - e, y + d - e], [x + e, y + d - e], [x + e, y + e]], per = 2 * (w + d), seg = 28;
     const at = u => { let r = u * per; for (let i = 0; i < 4; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (r <= l) return [a[0] + (b[0] - a[0]) * r / l, a[1] + (b[1] - a[1]) * r / l]; r -= l; } return L[4]; };
     g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < seg; i++) { const a = at(i / seg), b = at((i + 1) / seg), hue = (i / seg * 360 + T * 70) % 360, q0 = P(a[0], a[1], z), q1 = P(b[0], b[1], z);
@@ -545,13 +549,13 @@ function partyBeams() {
   g.save(); g.globalCompositeOperation = 'lighter';
   R.forEach((r, i) => { const fx = (r[0] + r[2]) / 2, fy = (r[1] + r[3]) / 2, u = .5 + .5 * Math.sin(T * (1.3 + i * .23) + i) * Math.cos(T * .7 + i), v = .5 + .5 * Math.cos(T * (1.1 + i * .19) + i * 2), [tx, ty] = inRect(r, u, v), col = PCOL[(i + Math.floor(T * 124 / 60 / 4)) % 5];
     const top = P(fx, fy, RH - .05), b = P(tx, ty, 0), w = S * cam.z * (.85 + .2 * p);
-    const gr = g.createLinearGradient(top[0], top[1], b[0], b[1]); gr.addColorStop(0, rgba(col, .22)); gr.addColorStop(1, rgba(col, .04 + .05 * p)); g.fillStyle = gr;
+    g.fillStyle = rgba(col, .11 + .04 * p);
     g.beginPath(); g.moveTo(top[0] - 2, top[1]); g.lineTo(top[0] + 2, top[1]); g.lineTo(b[0] + w, b[1]); g.lineTo(b[0] - w, b[1]); g.closePath(); g.fill();
-    g.save(); g.translate(b[0], b[1]); g.scale(1, .55); const rg = g.createRadialGradient(0, 0, 0, 0, 0, w * 1.3); rg.addColorStop(0, rgba(col, .22 + .15 * p)); rg.addColorStop(1, rgba(col, 0)); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, w * 1.3, 0, 7); g.fill(); g.restore();
+    g.save(); g.translate(b[0], b[1]); g.scale(1, .55); glow(0, 0, w * 1.3, col, .22 + .15 * p); g.restore();
     glow(top[0], top[1] + 1, 4, col, .7); });
   // taches de couleur douces
   for (let i = 0; i < 6; i++) { const r = R[i % R.length], [x, y] = inRect(r, .5 + .45 * Math.sin(T * .4 + i * 1.9), .5 + .45 * Math.cos(T * .33 + i)), col = PCOL[i % 5], q = P(x, y);
-    g.save(); g.translate(q[0], q[1]); g.scale(1, .55); const rr = S * cam.z * (.7 + .3 * p), gr = g.createRadialGradient(0, 0, 0, 0, 0, rr); gr.addColorStop(0, rgba(col, .2)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); g.restore(); }
+    g.save(); g.translate(q[0], q[1]); g.scale(1, .55); glow(0, 0, S * cam.z * (.7 + .3 * p), col, .2); g.restore(); }
   g.restore();
   // boîtiers des spots, au plafond
   R.forEach((r, i) => { const t = P((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, RH - .05); g.fillStyle = 'rgba(20,16,30,.75)'; g.fillRect(t[0] - 2.5, t[1] - 2.5, 5, 3); });
@@ -561,15 +565,15 @@ function partyBeams() {
 function footprints(fl) {
   const on = isOn, F = [];
   if (fl === 'rdc') {
-    if (on('piscine')) F.push([.75, .55, 9.75, 4.25, .12, 7], [7.5, 5.2, 10.4, 7.0, .65, 11]);
+    if (on('piscine')) F.push([.75, .55, 9.75, 4.25, .12, 7], [7.5, 5.2, 10.4, 7.0, .65, 12.3]);
     if (on('jacuzzi')) F.push([2.45, 5.45, 5.55, 8.55, .1, 12]);
     if (on('sauna')) F.push([11.4, .3, 14.0, 3.1, 2.6, 12.5]);
     if (on('cave')) F.push([11.95, 6.75, 15.05, 7.85, 1.16, 15.5]);
-    F.push([.1, 4.6, 1.9, 8.6, 4.05, 8.5], [0, 9.23, 9.6, 9.37, 1, 16.4], [10.8, 9.23, 16, 9.37, 1, 16.4], [.05, 9.6, .95, 12.9, 2.6, 18], [3.2, 10.6, 6.2, 11.7, 1.1, 20], [8.5, 10.8, 11.9, 12.0, .8, 21],
-      [15.0, 5.1, 15.6, 5.7, 1.6, 18.5], [15.0, 12.1, 15.6, 12.7, 1.6, 24]);
+    F.push([.1, 4.6, 1.9, 8.6, 4.05, 8.5], [0, 9.23, 9.6, 9.37, 1, 16.2], [10.8, 9.23, 16, 9.37, 1, 16.6], [.05, 9.6, .95, 12.9, 2.6, 18], [3.2, 10.6, 6.2, 11.7, 1.1, 20], [8.5, 10.8, 11.9, 12.0, .8, 21],
+      [15.0, 5.1, 15.6, 5.7, 1.6, 15.45], [15.0, 12.1, 15.6, 12.7, 1.6, 24], [12.8, 12.88, 14.4, 13, 2.8, 24.2, 'porte'], [14.4, 12.3, 15.0, 13, 0, null]);   // recoin entre la porte et le palmier : on n'y va pas   // la porte : devant le palmier ; on la traverse (elle ne bloque pas)
     if (party) F.push([.1, .1, .7, .65, 1.9, .9]);
   } else {
-    F.push([2.2, .6, 5.6, 3.8, 1, 4], [1.55, .7, 2.1, 3.65, .9, 2.5], [.1, 9.0, 1.3, 12.5, 2.4, 11.2], [.1, 4.6, 1.9, 8.6, 0, 7], [8.43, 0, 8.57, 5.5, 1, 12], [8.43, 6.8, 8.57, 13, 1, 12],
+    F.push([2.2, .6, 5.6, 3.8, 1, 4], [1.55, .7, 2.1, 3.65, .9, 2.5], [.1, 9.0, 1.3, 12.5, 2.4, 11.2], [.1, 4.6, 1.9, 8.6, 0, 7], [8.43, 0, 8.57, 5.5, 1, 11.8], [8.43, 6.8, 8.57, 13, 1, 12.2],
       [10.6, 5.0, 13.9, 8.6, 1.05, 16], [11.0, 10.4, 13.6, 12.46, 1.8, 22.5], [9.1, 11.9, 9.7, 12.5, 1.6, 22]);
     if (isOn('ecran')) F.push([15.2, 4.6, 15.7, 7.8, 2.3, 19.5]);
     if (party) F.push([9.4, 1.2, 9.95, 1.8, 1.8, 12.5], [12.9, 1.2, 13.45, 1.8, 1.8, 14.6], [.1, .1, .7, .65, 1.9, .9], [10.2, .5, 12.6, 2.2, 1.9, 13]);
@@ -579,8 +583,8 @@ function footprints(fl) {
 const sbox = (x0, y0, x1, y1, z0, z1) => { const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].flatMap(([a, b]) => [P(a, b, z0), P(a, b, z1)]); return [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1]))]; };
 // profondeur d'un invité : juste après les meubles derrière lui qui le chevauchent à l'écran, avant ceux qui sont devant lui
 function personKey(fl, x, y, z = 0, h = 1.8) {
-  const me = sbox(x - .2, y - .2, x + .2, y + .2, z, z + h); let lo = 0, hi = 99;
-  footprints(fl).forEach(([x0, y0, x1, y1, fh, k]) => { const o = sbox(x0, y0, x1, y1, 0, fh); if (o[1] < me[0] || o[0] > me[1] || o[3] < me[2] || o[2] > me[3]) return;
+  const me = sbox(x - .35, y - .35, x + .35, y + .35, z, z + h + .5); let lo = 0, hi = 99;   // un peu plus large que le corps : épaules, bras et nom au-dessus de la tête
+  footprints(fl).forEach(([x0, y0, x1, y1, fh, k]) => { if (k == null) return; const o = sbox(x0, y0, x1, y1, 0, fh); if (o[1] < me[0] || o[0] > me[1] || o[3] < me[2] || o[2] > me[3]) return;
     if (x1 <= x - .2 + .01 || y1 <= y - .2 + .01 || (x0 < x && x < x1 && y0 < y && y < y1)) lo = Math.max(lo, k); else if (x0 >= x + .2 - .01 || y0 >= y + .2 - .01) hi = Math.min(hi, k); });
   return Math.min(lo + 1.2, hi - .01);
 }
@@ -601,8 +605,8 @@ function spotFree(fl, n) { const [x, y] = NAV[fl][n]; return !crowd.some(q => !q
 function pickSpot(fl) { const L = SPOTS[fl].filter(n => spotFree(fl, n)); return L.length ? L[Math.floor(rnd() * L.length)] : SPOTS[fl][Math.floor(rnd() * SPOTS[fl].length)]; }
 // placed : déjà là quand on ouvre la scène (sinon il arrive par la porte)
 function mkGuest(id, extra, wait, placed) { const p = { id, extra, fl: 'rdc', x: 13.6, y: 13.4, z: 0, plan: [], what: 'arrive', wait, a: 0, gone: false, leaving: false };
-  crowd.push(p); p.spot = pickSpot('rdc');
-  if (placed) { [p.x, p.y] = NAV.rdc[p.spot]; p.wait = 0; p.a = 1; p.plan = [{ dance: 2 + rnd() * 8 }]; }
+  crowd.push(p); if (placed && party && headcount('etage') < headcount('rdc')) p.fl = 'etage'; p.spot = pickSpot(p.fl);   // déjà là : moitié en haut, moitié en bas
+  if (placed) { [p.x, p.y] = NAV[p.fl][p.spot]; p.wait = 0; p.a = 1; p.plan = [{ dance: 2 + rnd() * 8 }]; }
   else p.plan = [{ walk: route('rdc', 'door', p.spot), what: 'arrive' }, { dance: 6 + rnd() * 6 }]; return p; }
 const regulars = () => (ST && ST.here || []).slice(0, 4);
 function initCrowd() { crowd = []; regulars().forEach(id => mkGuest(id, false, 0, true));
@@ -616,11 +620,16 @@ function syncCrowd() { crowd = crowd.filter(p => !p.gone);
     const lou = crowd.find(p => p.id === 'lou' && !p.leaving && !p.extra); if (lou && isOn('disco') && !lou.dj && !lou.toDj) { lou.toDj = true; if (lou.plan[0] && lou.plan[0].dance != null) lou.plan = []; } }
   else crowd.forEach(p => { if (p.extra && !p.leaving) { p.leaving = true; p.plan = []; }
     if (p.dj) { p.dj = false; p.fl = 'etage'; p.x = 11.5; p.y = 3.6; p.z = 0; p.a = 1; p.plan = []; } p.toDj = false; }); }
+// combien de monde à chaque niveau (en comptant ceux qui sont en train d'y aller)
+const goingTo = p => p.plan.some(st => st.up) ? 'etage' : p.plan.some(st => st.down) ? 'rdc' : p.fl;
+function headcount(fl) { return crowd.filter(q => !q.gone && !q.leaving && !q.dj && goingTo(q) === fl).length; }
 // prochaine envie d'un invité : danser ailleurs, aller nager, changer d'étage
 function nextPlan(p, stay) { const r = stay ? .5 + rnd() * .5 : rnd(), here = nearest(p); p.spot = null;
   if (p.toDj) { p.plan = p.fl === 'rdc' ? [{ walk: route('rdc', here, 'sb'), what: 'rejoint les platines' }, { up: 1 }, { walk: route('etage', 'tt', 'dj'), what: 'rejoint les platines' }, { dj: 1 }] : [{ walk: route('etage', here, 'dj'), what: 'rejoint les platines' }, { dj: 1 }]; return; }
   if (p.leaving) { p.plan = p.fl === 'rdc' ? [{ walk: route('rdc', here, 'door'), what: 's\'en va' }, { out: 1 }] : [{ walk: route('etage', here, 'tt'), what: 's\'en va' }, { down: 1 }, { walk: route('rdc', 'sb', 'door'), what: 's\'en va' }, { out: 1 }]; return; }
-  if (r < .12) { if (p.fl === 'rdc') p.plan = [{ walk: route('rdc', here, 'sb'), what: 'monte à l\'étage' }, { up: 1 }, { walk: route('etage', 'tt', SPOTS.etage[Math.floor(rnd() * SPOTS.etage.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }];
+  // en soirée, on s'équilibre (à peu près 5 en haut, 5 en bas) : là où il y a foule, on monte ou on descend plus volontiers
+  const other = p.fl === 'rdc' ? 'etage' : 'rdc', gap = headcount(p.fl) - headcount(other), pUp = !party ? .12 : gap >= 2 ? .6 : gap <= 0 ? .04 : .15;
+  if (r < pUp && !stay) { if (p.fl === 'rdc') p.plan = [{ walk: route('rdc', here, 'sb'), what: 'monte à l\'étage' }, { up: 1 }, { walk: route('etage', 'tt', SPOTS.etage[Math.floor(rnd() * SPOTS.etage.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }];
     else p.plan = [{ walk: route('etage', here, 'tt'), what: 'descend' }, { down: 1 }, { walk: route('rdc', 'sb', SPOTS.rdc[Math.floor(rnd() * SPOTS.rdc.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }]; return; }
   if (r < .3 && p.fl === 'rdc' && isOn('piscine')) { p.plan = [{ walk: route('rdc', here, 'pe'), what: 'va nager' }, { swim: 10 + rnd() * 6 }, { dance: 6 + rnd() * 4 }]; return; }
   p.spot = pickSpot(p.fl); p.plan = [{ walk: route(p.fl, here, p.spot), what: 'se déplace' }, { dance: 8 + rnd() * 7 }]; }
@@ -629,7 +638,7 @@ function nearest(p) { let best = null, bd = 1e9, any = null, ad = 1e9; Object.en
 // recalcule le chemin vers la même destination, depuis le point de passage visible le plus proche
 function reroute(p, s0) { const fin = s0.walk[s0.walk.length - 1], name = Object.keys(NAV[p.fl]).find(n => NAV[p.fl][n] === fin), h = nearest(p); if (name && los(p.fl, p.x, p.y, NAV[p.fl][h][0], NAV[p.fl][h][1])) s0.walk = route(p.fl, h, name); }
 // est-ce qu'un point est libre (aucun meuble, hors piscine/escalier pour qui y est) ?
-function freeAt(fl, x, y) { return !footprints(fl).some(([x0, y0, x1, y1]) => x > x0 - .25 && x < x1 + .25 && y > y0 - .25 && y < y1 + .25); }
+function freeAt(fl, x, y) { return !footprints(fl).some(([x0, y0, x1, y1, , , pass]) => !pass && x > x0 - .25 && x < x1 + .25 && y > y0 - .25 && y < y1 + .25); }
 const BODY = .65; // place d'un invité au sol
 function others(p) { return crowd.filter(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === p.fl && !q.swimming && q.z === 0); }
 function stepCrowd(dt) {
@@ -740,7 +749,7 @@ function villaRdc(items) {
   vwindow();
   if (isOn('piscine')) items.push([7, () => { const k = pop('piscine'); box(.75, .55, 0, 9.0, 3.7, .12, '#e8e2d4', { line: '#ffd27a', id: 'piscine' }); g.save(); g.globalAlpha = k; water(1.0, .8, .1, 8.5, 3.2); g.restore(); anchor('piscine'); }]);
   else items.push([7, () => { poly([P(1.0, .8), P(9.5, .8), P(9.5, 4.0), P(1.0, 4.0)], null, rgba('#ffd27a', .35), 1); label3(5.2, 2.4, .1, 'EMPLACEMENT PISCINE'); }]);
-  if (isOn('piscine')) items.push([11, () => [7.5, 8.6, 9.7].forEach(x => { box(x, 5.2, 0, .7, 1.8, .3, '#f0ece4', { line: '#ffd27a' }); box(x, 5.2, .3, .7, .5, .35, '#f0ece4'); })]);
+  if (isOn('piscine')) items.push([12.3, () => [7.5, 8.6, 9.7].forEach(x => { box(x, 5.2, 0, .7, 1.8, .3, '#f0ece4', { line: '#ffd27a' }); box(x, 5.2, .3, .7, .5, .35, '#f0ece4'); })]);
   if (isOn('jacuzzi')) items.push([12, () => { const k = pop('jacuzzi'); g.save(); g.globalAlpha = k; roundWater(4.0, 7.0, 1.3); g.restore(); anchor('jacuzzi'); steam(4.0, 7.0, .1, 5); hitPts('jacuzzi', [P(2.5, 5.5), P(5.5, 8.5)]); }]);
   if (isOn('sauna')) items.push([12.5, () => { const k = pop('sauna'), x = 11.4, y = .3, w = 2.6, d = 2.8, h = 2.6 * k;
     box(x, y, 0, w, d, .12, '#3a2a1c'); box(x, y, .12, w, d, h, '#8a5a32', { line: '#ffb84d', id: 'sauna' });
@@ -752,14 +761,14 @@ function villaRdc(items) {
   // escalier vers l'étage (on le touche pour monter)
   items.push([8.5, () => { for (let i = 0; i < 8; i++) box(.1, 8.1 - i * .5, i * .45, 1.8, .5, .45, '#8a6a4a', { line: '#ffd27a' }); hitPts('escalier', [P(.1, 4.6, 3.6), P(1.9, 8.6, 0)]); label3(1.0, 5.0, 4.0, '▲ ÉTAGE'); }]);
   // entrée en bas à droite, sur la façade du bas, juste à gauche du grand palmier : porte vitrée semi-transparente
-  items.push([23.8, () => { const x0 = 13.0, x1 = 14.2, open = crowd && crowd.some(p => !p.gone && p.fl === 'rdc' && p.y > 11.5 && p.x > x0 - .7 && p.x < x1 + .7) ? 1 : 0;
+  items.push([24.2, () => { const x0 = 13.0, x1 = 14.2, open = crowd && crowd.some(p => !p.gone && p.fl === 'rdc' && p.y > 11.5 && p.x > x0 - .7 && p.x < x1 + .7) ? 1 : 0;
     poly([P(x0 - .1, 12.0), P(x1 + .1, 12.0), P(x1 + .1, RD), P(x0 - .1, RD)], rgba('#ffd27a', .12), rgba('#ffd27a', .35), 1);                 // paillasson
     box(x0 - .18, RD - .12, 0, .18, .12, 2.6, '#2a2220', { line: '#ffd27a' }); box(x1, RD - .12, 0, .18, .12, 2.6, '#2a2220', { line: '#ffd27a' }); box(x0 - .18, RD - .12, 2.6, x1 - x0 + .36, .12, .2, '#2a2220', { line: '#ffd27a' });
     const a = open * 1.1, hx = x0, hy = RD - .06, ex = hx + Math.cos(a) * 1.2, ey = hy - Math.sin(a) * 1.2;                                        // battant vitré qui pivote vers l'intérieur
     poly([P(hx, hy, 0), P(ex, ey, 0), P(ex, ey, 2.55), P(hx, hy, 2.55)], 'rgba(120,220,255,.16)', rgba('#9ff0ff', .85), 1.5);
     line3(rgba('#ffffff', .35), 1, [hx + (ex - hx) * .25, hy + (ey - hy) * .25, 2.2], [hx + (ex - hx) * .55, hy + (ey - hy) * .55, 1.6]); line3(rgba('#9ff0ff', .7), 2, [hx + (ex - hx) * .85, hy + (ey - hy) * .85, 1.1], [hx + (ex - hx) * .85, hy + (ey - hy) * .85, 1.5]);
     neonLine('#ffd27a', 2, [x0 - .18, RD - .06, 2.8], [x1 + .18, RD - .06, 2.8]); label3((x0 + x1) / 2, RD - .06, 3.15, 'ENTRÉE'); }]);
-  items.push([16.4, () => { wallSeg(0, 9.3, 9.6, 9.3, 1.0, '#3a3030', '#ffd27a'); wallSeg(10.8, 9.3, RW, 9.3, 1.0, '#3a3030', '#ffd27a'); }]);
+  items.push([16.2, () => wallSeg(0, 9.3, 9.6, 9.3, 1.0, '#3a3030', '#ffd27a')]); items.push([16.6, () => wallSeg(10.8, 9.3, RW, 9.3, 1.0, '#3a3030', '#ffd27a')]);   // deux morceaux : on peut se tenir dans la porte
   items.push([18, () => { box(.05, 9.6, 0, .9, 3.3, .95, '#e8e4dc', { line: '#ffd27a' }); box(.03, 9.6, .95, .94, 3.3, .06, '#ffffff'); box(.05, 11.9, 0, .9, 1.0, 2.6, '#c8ccd4', { line: '#ffd27a' }); }]);
   items.push([20, () => { box(3.2, 10.6, 0, 3.0, 1.1, .95, '#e8e4dc', { line: '#ffd27a', id: 'cuisine' }); box(3.15, 10.55, .95, 3.1, 1.2, .06, '#ffffff');
     [3.8, 4.7, 5.6].forEach(x => { line3('rgba(220,210,190,.4)', 1, [x, 11.1, RH], [x, 11.1, 2.4]); const l = P(x, 11.1, 2.35); glow(l[0], l[1] + 6, 22, '#ffd27a', .6); }); }]);
@@ -773,7 +782,7 @@ function villaRdc(items) {
   items.push([20.1, () => { vase(4.7, 11.15, 1.01, '#ff7cc4', .3); [3.6, 5.8].forEach(x => { const q = P(x, 11.15, 1.02); g.fillStyle = '#ffb84d'; g.beginPath(); g.arc(q[0], q[1] - 3, 3, 0, 7); g.fill(); }); }]);
   items.push([21.1, () => { [[9.35, 11.1], [9.35, 11.7], [11.05, 11.1], [11.05, 11.7]].forEach(([x, y]) => assiette(x, y, .76)); /* un couvert devant chaque chaise */ bougie(10.2, 11.4, .76); vase(10.6, 11.4, .76, '#ffd27a', .25); }]);
   if (isOn('cave')) items.push([15.6, () => { bougie(12.5, 7.3, 1.16); vase(14.4, 7.3, 1.16, '#7a1a2a', .3); }]);
-  items.push([18.5, () => palm(15.3, 5.4)]);
+  items.push([15.45, () => palm(15.3, 5.4)]);   // derrière la cave (on passe devant le palmier entre les deux)
   robot(0, 0, 0, 0, [[13.8, 4.6], [10.9, 4.6], [10.9, 8.4], [10.2, 8.4], [10.2, 10.1], [7.3, 10.1], [7.3, 12.6], [2.0, 12.6], [2.0, 10.1]],
     (x, y) => y < 9.3 ? cl(x + y, 12.6, 15.4) : y > 12.2 ? 25 : 19.5); items.push([24, () => palm(15.3, 12.4)]);
 }
@@ -808,7 +817,7 @@ function villaEtage(items) {
     // garde-corps : montants et main courante le long du vide
     for (let y = 4.8; y < 8.7; y += .6) line3(rgba('#ffd27a', .6), 1.5, [1.9, y, 0], [1.9, y, .9]); [.5, 1.0, 1.5].forEach(x => line3(rgba('#ffd27a', .6), 1.5, [x, 8.6, 0], [x, 8.6, .9]));
     neonLine('#ffd27a', 1.5, [1.9, 4.6, .9], [1.9, 8.6, .9], [.1, 8.6, .9]); hitPts('escalier', [P(.1, 4.6), P(1.9, 8.6, 1)]); label3(1.0, 6.6, 1.3, '▼ RDC'); }]);
-  items.push([12, () => { wallSeg(8.5, 0, 8.5, 5.5, 1.0, '#3a3030', '#b98cff'); wallSeg(8.5, 6.8, 8.5, RD, 1.0, '#3a3030', '#b98cff'); }]);
+  items.push([11.8, () => wallSeg(8.5, 0, 8.5, 5.5, 1.0, '#3a3030', '#b98cff')]); items.push([12.2, () => wallSeg(8.5, 6.8, 8.5, RD, 1.0, '#3a3030', '#b98cff')]);   // deux morceaux : on peut se tenir dans la porte entre les deux
   // canapé en U ouvert vers l'écran : branches gauche et du fond, l'invité, puis la branche de devant
   items.push([16, () => { const x = 10.6, y = 5.0, c = '#e8dcc8', l = '#ffd27a';
     box(x, y, 0, .9, 3.6, .55, c, { line: l, id: 'canape' }); box(x, y, .55, .3, 3.6, .5, c, { line: l }); box(x + .9, y, 0, 2.4, .9, .55, c, { line: l }); box(x + .3, y, .55, 3.0, .3, .5, c, { line: l });
