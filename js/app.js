@@ -99,7 +99,7 @@ function profil() {
     ${door('cartes', '◫', 'CARTES HOLO', `${cardCount()}/${cardTotal()} · collection`, '#ff4fd8')}
     ${door('succes', '✦', 'SUCCÈS', `${S.achievements().length} débloqués · secrets`, 'var(--primary)')}
     ${door('neura', '◈', 'NEURA', 'stade ' + stageOwned() + ' · ' + NEURA_STAGES[stageOwned() - 1], '#6ff3ff')}
-    ${door('cyber', '⬡', 'CYBERWARE', `implants ${So.equipped().length}/${So.slots()} · marché`, '#b98cff')}
+    ${door('cyber', '⬡', 'CYBERWARE', `${So.equipped().length}/${So.slots()} implants équipés`, '#b98cff')}
     ${door('marche', '€$', 'MARCHÉ NOIR', `${S.eddies()} €$ · apparences · fonctions`, 'var(--amber)')}
     ${door('sauvegarde', '⇅', 'SAUVEGARDE', 'synchro avec le téléphone', 'var(--amber)')}
     ${door('ville', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>', 'LA VILLE', 'lieux · rencontres · expéditions', 'var(--hcyan)', Wd.active().filter(a => Date.now() >= a.end).length, true)}
