@@ -1058,9 +1058,9 @@ function update(st, msg) {
 }
 resize(); paint(); requestAnimationFrame(draw);
 // aperçu hors jeu (ouvert directement dans un navigateur)
-if (!window.CD) setTimeout(() => { if (ST) return;
+if (!window.CD && !MINI && window.parent === window && !/; wv\)/.test(navigator.userAgent)) setTimeout(() => { if (ST) return;   // jamais dans l'appli ni sur le site : seulement ouvert seul dans un navigateur
   const C = [{ id: 'lou', name: 'Lou « Néon » Batista', aff: 42 }, { id: 'tib', name: 'Tib « Fusible »', aff: 31 }, { id: 'sora', name: 'Sora', aff: 20 }, { id: 'selin', name: 'Selin Varga', aff: 18 }];
-  boot({ eddies: 52000, level: 31, cur: 'villa', due: 0, own: [], inv: 4, guest: 'selin', here: ['lou', 'tib', 'sora', 'selin'], fete: true, guests: 4, phase: 3, weather: 0, wend: 21, caps: {}, contacts: C,
+  boot({ eddies: 52000, level: 31, cur: 'villa', due: 0, own: [], inv: 4, guest: 'selin', here: ['lou', 'tib', 'sora', 'selin'], fete: false, guests: 4, phase: 3, weather: 0, wend: 21, caps: {}, contacts: C,
     homes: Object.keys(HOMES).map(id => ({ id, mode: id === 'villa' ? 'own' : '', extra: 3, on: id === 'villa' ? ['piscine', 'jacuzzi', 'sauna', 'cave', 'drone', 'king', 'ecran', 'salle', 'disco'] : [], paid: 0, buy: HOMES[id].buy })) });
   }, 300);
 </script></body></html>

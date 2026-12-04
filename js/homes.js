@@ -41,7 +41,8 @@ export const guestToday = () => S.get(B9, 'home_guest_' + today(), '');
 /** Invités présents en ce moment (la villa en reçoit jusqu'à 4 à la fois, les autres logements un seul). */
 export const here = () => S.get(B9, 'home_here_' + today(), null) || (guestToday() ? [guestToday()] : []);
 /** Soirée en cours : villa + « Son & lumières » installé, lancée depuis la scène. */
-export const fete = () => S.get(B9, 'home_fete', 0) === 1 && active()?.id === 'villa' && has('disco');
+// la soirée ne se lance jamais toute seule : c'est toi qui la lances, et elle s'arrête d'elle-même à minuit
+export const fete = () => S.get(B9, 'home_fete', 0) === 1 && S.get(B9, 'home_fete_day', '') === today() && active()?.id === 'villa' && has('disco');
 /** Contacts déjà venus aujourd'hui (chacun ne vient qu'une fois par jour). */
 export const seenToday = () => S.get(B9, 'home_seen_' + today(), []);
 export const slots = (h) => h.slots + extra(h.id);
@@ -173,7 +174,7 @@ function act0(j) {
     // mode soirée de la villa : on lance ou on coupe la musique (les invités présents gagnent +3 d'affinité, une fois par jour)
     case 'fete': {
       const c = active(); if (c?.id !== 'villa' || !has('disco')) return 'Il faut vivre à la villa avec « Son & lumières » installé.';
-      if (S.get(B9, 'home_fete', 0) === 1) { S.setI(B9, 'home_fete', 0); return "La musique s'arrête. Les fêtards rentrent chez eux."; }
+      if (fete()) { S.setI(B9, 'home_fete', 0); return "La musique s'arrête. Les fêtards rentrent chez eux."; }
       const first = S.get(B9, 'home_fete_day', '') !== today();
       if (first) here().forEach(id => S.setI(HP, 'aff_' + id, Math.max(0, Math.min(100, affinity(id) + 3))));
       S.setI(B9, 'home_fete', 1); S.setS(B9, 'home_fete_day', today());
