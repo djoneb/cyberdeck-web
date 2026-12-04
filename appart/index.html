@@ -590,9 +590,9 @@ function personKey(fl, x, y, z = 0, h = 1.8) {
 }
 // chemins : points de passage (sur le sol libre) et liaisons
 const NAV = {
-  rdc: { door: [13.6, 12.5], e1: [12.6, 10.15], c8: [14.2, 10.4], c9: [6.7, 7.0], c10: [14.9, 3.9], nL: [10.95, 6.1], n1: [10.75, 4.6], c1: [11.8, 4.6], c2: [13.3, 5.4], n4: [8.5, 4.7], c3: [6.4, 4.7], c4: [6.4, 8.9], c5: [8.9, 8.4], n8: [10.2, 8.6], n9: [10.2, 10.0], c6: [7.9, 10.2], c7: [7.6, 12.3], n12: [2.5, 8.89], sb: [1.0, 8.89], pe: [5.0, 4.5] },
-  etage: { tt: [1.0, 4.3], a1: [2.7, 4.3], d1: [5.0, 5.4], d2: [6.5, 7.6], a4: [7.8, 6.15], a5: [9.3, 6.15], a6: [9.6, 3.6], d3: [11.5, 3.6], d4: [13.8, 3.9], a12: [14.45, 4.5], a13: [14.45, 9.6], d5: [9.8, 9.6], d6: [12.4, 9.65], dj: [11.4, 2.75] } };
-const LINKS = { rdc: 'door-e1 door-c8 e1-c8 e1-n9 n8-nL nL-n1 n1-c1 c1-c2 c2-c10 c3-pe c3-c9 c9-c4 c4-c5 c5-n8 n8-n9 n9-c6 c6-c7 c4-n12 n12-sb', etage: 'tt-a1 a1-d1 d1-d2 d1-a4 d2-a4 a4-a5 a5-a6 a6-d3 d3-d4 d4-a12 a12-a13 a13-d6 d6-d5 a5-d5 d3-dj' };
+  rdc: { door: [13.6, 12.5], e1: [12.6, 10.15], c8: [14.2, 10.4], c9: [6.7, 7.0], c10: [14.9, 3.9], sd: [14.6, 2.4], nL: [10.95, 6.1], n1: [10.75, 4.6], c1: [11.8, 4.6], c2: [13.3, 5.4], n4: [8.5, 4.7], c3: [6.4, 4.7], c4: [6.4, 8.9], c5: [8.9, 8.4], n8: [10.2, 8.6], n9: [10.2, 10.0], c6: [7.9, 10.2], c7: [7.6, 12.3], n12: [2.5, 8.89], sb: [1.0, 8.89], pe: [5.0, 4.5] },
+  etage: { tt: [1.0, 4.3], a1: [2.7, 4.3], d1: [5.0, 5.4], d2: [6.5, 7.6], a4: [7.8, 6.15], a5: [9.3, 6.15], a6: [9.6, 3.6], d3: [11.5, 3.6], d4: [13.8, 3.9], a12: [14.45, 4.5], a13: [14.45, 9.6], d5: [9.8, 9.6], d6: [12.4, 9.65], dj: [11.4, 2.75], sf: [14.45, 6.8] } };
+const LINKS = { rdc: 'door-e1 door-c8 e1-c8 e1-n9 n8-nL nL-n1 n1-c1 c1-c2 c2-c10 c3-pe c3-c9 c9-c4 c4-c5 c5-n8 n8-n9 n9-c6 c6-c7 c4-n12 n12-sb c10-sd', etage: 'tt-a1 a1-d1 d1-d2 d1-a4 d2-a4 a4-a5 a5-a6 a6-d3 d3-d4 d4-a12 a12-sf sf-a13 a13-d6 d6-d5 a5-d5 d3-dj' };
 const SPOTS = { rdc: ['c1', 'c2', 'c3', 'c5', 'c6', 'c7', 'c8', 'c10'], etage: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'] };
 function route(fl, a, b) { const adj = {}; LINKS[fl].split(' ').forEach(e => { const [u, v] = e.split('-'); (adj[u] = adj[u] || []).push(v); (adj[v] = adj[v] || []).push(u); });
   const prev = { [a]: null }, q = [a]; while (q.length) { const u = q.shift(); if (u === b) break; (adj[u] || []).forEach(v => { if (!(v in prev)) { prev[v] = u; q.push(v); } }); }
@@ -623,6 +623,20 @@ function syncCrowd() { crowd = crowd.filter(p => !p.gone);
 // combien de monde à chaque niveau (en comptant ceux qui sont en train d'y aller)
 const goingTo = p => p.plan.some(st => st.up) ? 'etage' : p.plan.some(st => st.down) ? 'rdc' : p.fl;
 function headcount(fl) { return crowd.filter(q => !q.gone && !q.leaving && !q.dj && goingTo(q) === fl).length; }
+// activités : on marche jusqu'à l'entrée, puis on glisse jusqu'à sa place (via), on y reste, et on ressort par le même chemin
+const ACTV = {
+  jac: { fl: 'rdc', on: 'jacuzzi', entry: 'c9', go: 'va au jacuzzi', what: 'se détend', seats: [[3.25, 7.0], [4.0, 6.25], [4.0, 7.75]], via: () => [[5.35, 7.0]], stay: [14, 10] },
+  sauna: { fl: 'rdc', on: 'sauna', entry: 'sd', go: 'va au sauna', what: 'entre au sauna', seats: [[13.3, 2.35], [13.3, 2.35], [13.3, 2.35]], via: () => [[14.05, 2.35]], stay: [12, 10] },
+  sofa: { fl: 'etage', entry: 'sf', go: 'va sur le canapé', what: 'regarde la télé', seats: [[11.15, 6.3], [11.15, 7.25], [12.3, 5.6], [13.3, 5.6]], via: i => i < 2 ? [[13.8, 6.1], [11.8, 6.1]] : [[13.8, 6.1]], stay: [16, 12] } };
+const actCount = k => crowd.filter(q => !q.gone && ((q.act && q.act.kind === k) || q.plan.some(st => st.act === k))).length;
+function startAct(p, k) { const A = ACTV[k], used = crowd.filter(q => q !== p && q.act && q.act.kind === k).map(q => q.act.seat), free = A.seats.map((_, i) => i).filter(i => !used.includes(i));
+  if (!free.length) return false; const i = free[Math.floor(rnd() * free.length)], path = [...A.via(i), A.seats[i]];
+  p.act = { kind: k, seat: i, ph: 0, path: path.slice(), back: [...path.slice(0, -1).reverse(), [p.x, p.y]], t: A.stay[0] + rnd() * A.stay[1] }; return true; }
+function stepAct(p, dt) { const a = p.act, A = ACTV[a.kind]; p.what = a.ph === 1 ? A.what : a.ph === 0 ? A.go : 'ressort';
+  if (a.ph === 1) { a.t -= dt; if (p.leaving || a.t <= 0) { a.ph = 2; a.path = a.back; } return; }
+  const tgt = a.path[0], dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy), v = 1.1 * dt;
+  if (d <= v) { p.x = tgt[0]; p.y = tgt[1]; a.path.shift(); if (!a.path.length) { if (a.ph === 0) a.ph = 1; else p.act = null; } }
+  else { p.x += dx / d * v; p.y += dy / d * v; } }
 // prochaine envie d'un invité : danser ailleurs, aller nager, changer d'étage
 function nextPlan(p, stay) { const r = stay ? .5 + rnd() * .5 : rnd(), here = nearest(p); p.spot = null;
   if (p.toDj) { p.plan = p.fl === 'rdc' ? [{ walk: route('rdc', here, 'sb'), what: 'rejoint les platines' }, { up: 1 }, { walk: route('etage', 'tt', 'dj'), what: 'rejoint les platines' }, { dj: 1 }] : [{ walk: route('etage', here, 'dj'), what: 'rejoint les platines' }, { dj: 1 }]; return; }
@@ -632,6 +646,9 @@ function nextPlan(p, stay) { const r = stay ? .5 + rnd() * .5 : rnd(), here = ne
   if (r < pUp && !stay) { if (p.fl === 'rdc') p.plan = [{ walk: route('rdc', here, 'sb'), what: 'monte à l\'étage' }, { up: 1 }, { walk: route('etage', 'tt', SPOTS.etage[Math.floor(rnd() * SPOTS.etage.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }];
     else p.plan = [{ walk: route('etage', here, 'tt'), what: 'descend' }, { down: 1 }, { walk: route('rdc', 'sb', SPOTS.rdc[Math.floor(rnd() * SPOTS.rdc.length)]), what: 'arrive' }, { dance: 8 + rnd() * 6 }]; return; }
   if (r < .3 && p.fl === 'rdc' && isOn('piscine')) { p.plan = [{ walk: route('rdc', here, 'pe'), what: 'va nager' }, { swim: 10 + rnd() * 6 }, { dance: 6 + rnd() * 4 }]; return; }
+  // jacuzzi, sauna, canapé devant la télé (s'il reste une place)
+  const acts = Object.keys(ACTV).filter(k => ACTV[k].fl === p.fl && (!ACTV[k].on || isOn(ACTV[k].on)) && actCount(k) < ACTV[k].seats.length);
+  if (acts.length && rnd() < (party ? .35 : .6)) { const k = acts[Math.floor(rnd() * acts.length)]; p.plan = [{ walk: route(p.fl, here, ACTV[k].entry), what: ACTV[k].go }, { act: k }]; return; }   // en ressortant, il repart ailleurs (on ne reste pas planté devant l'entrée)
   p.spot = pickSpot(p.fl); p.plan = [{ walk: route(p.fl, here, p.spot), what: 'se déplace' }, { dance: 8 + rnd() * 7 }]; }
 function los(fl, ax, ay, bx, by) { for (let i = 1; i < 10; i++) { const t = i / 10; if (!freeAt(fl, ax + (bx - ax) * t, ay + (by - ay) * t)) return false; } return true; }
 function nearest(p) { let best = null, bd = 1e9, any = null, ad = 1e9; Object.entries(NAV[p.fl]).forEach(([n, [x, y]]) => { const d = (x - p.x) ** 2 + (y - p.y) ** 2; if (d < ad) { ad = d; any = n; } if (d < bd && los(p.fl, p.x, p.y, x, y)) { bd = d; best = n; } }); return best || any; }
@@ -640,13 +657,14 @@ function reroute(p, s0) { const fin = s0.walk[s0.walk.length - 1], name = Object
 // est-ce qu'un point est libre (aucun meuble, hors piscine/escalier pour qui y est) ?
 function freeAt(fl, x, y) { return !footprints(fl).some(([x0, y0, x1, y1, , , pass]) => !pass && x > x0 - .25 && x < x1 + .25 && y > y0 - .25 && y < y1 + .25); }
 const BODY = .65; // place d'un invité au sol
-function others(p) { return crowd.filter(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === p.fl && !q.swimming && q.z === 0); }
+const away = q => q.swimming || q.act;   // dans l'eau, au sauna, sur le canapé : hors du passage
+function others(p) { return crowd.filter(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === p.fl && !away(q) && q.z === 0); }
 function stepCrowd(dt) {
   syncCrowd(); stepMoves(dt); separate();
 }
-function separate() { const act = crowd.filter(q => !q.gone && !q.dj && q.wait <= 0 && !q.swimming && q.z === 0);
+function separate() { const act = crowd.filter(q => !q.gone && !q.dj && q.wait <= 0 && !away(q) && q.z === 0);
   for (let it = 0; it < 3; it++) for (let a = 0; a < act.length; a++) for (let c = a + 1; c < act.length; c++) { const A = act[a], B = act[c]; if (A.fl !== B.fl) continue;
-    let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); if (d >= BODY) continue; if (d < .01) { dx = 1; dy = 0; d = 1; }
+    let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); if (d >= BODY) continue; if (d < .01) { const an = (a * 7 + c * 3) % 6.283; dx = Math.cos(an); dy = Math.sin(an); d = 1; }
     const push = (BODY - d) / 2 + .001, ux = dx / d * push, uy = dy / d * push;
     const okA = freeAt(A.fl, A.x - ux * 2, A.y - uy * 2), okB = freeAt(B.fl, B.x + ux * 2, B.y + uy * 2);   // on ne pousse jamais quelqu'un dans un meuble
     if (okA && okB) { A.x -= ux; A.y -= uy; B.x += ux; B.y += uy; } else if (okA) { A.x -= ux * 2; A.y -= uy * 2; } else if (okB) { B.x += ux * 2; B.y += uy * 2; } } }
@@ -654,14 +672,16 @@ function separate() { const act = crowd.filter(q => !q.gone && !q.dj && q.wait <
 const NARROW = [[.4, 8.35, 5.9, 9.25], [9.3, 8.85, 11.1, 9.8]];
 const zoneOf = (fl, x, y) => fl !== 'rdc' ? -1 : NARROW.findIndex(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1);
 const inCorr = (x, y) => zoneOf('rdc', x, y) === 0;
-function zoneBusy(p, z) { return crowd.some(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === 'rdc' && ((q.z === 0 && !q.swimming && zoneOf('rdc', q.x, q.y) === z) || (z === 0 && q.plan[0] && q.plan[0].down && q.plan[0].t > 0))); }
+function zoneBusy(p, z) { return crowd.some(q => q !== p && !q.gone && !q.dj && q.wait <= 0 && q.fl === 'rdc' && ((q.z === 0 && !away(q) && zoneOf('rdc', q.x, q.y) === z) || (z === 0 && q.plan[0] && q.plan[0].down && q.plan[0].t > 0))); }
 function corrBusy(p) { return zoneBusy(p, 0); }
 function stairsBusy(p) { return crowd.some(q => q !== p && !q.gone && q.plan[0] && (q.plan[0].up || q.plan[0].down) && q.plan[0].t > 0 && q.plan[0].t < 1.8); }
 function stepMoves(dt) {
   crowd.forEach(p => { if (p.gone) return; if (p.wait > 0) { p.wait -= dt; return; }
     if (p.dj) return;   // aux platines : c'est la cabine qui la dessine
-    const c0 = p.plan[0]; if (!party && !p.leaving && !(c0 && (c0.walk || c0.up || c0.down || c0.swim != null))) { p.what = 'discute'; return; }   // hors soirée : ils finissent leur trajet, puis discutent sur place
+    if (p.act) { stepAct(p, dt); return; }   // jacuzzi, sauna, canapé : il va jusqu'au bout (entrer, rester, ressortir)
     if (!p.plan.length) nextPlan(p); const s0 = p.plan[0];
+    if (p.swimming && s0.swim == null) { p.swimming = false; p.x = 5.0; p.y = 4.5; }   // on l'a appelé pendant qu'il nageait : il sort du bassin
+    if (s0.act) { p.plan.shift(); startAct(p, s0.act); return; }
     if (s0.dj) { p.dj = true; p.toDj = false; p.plan.shift(); return; }
     if (s0.walk) { const tgt = s0.walk[0]; if (!tgt) { p.plan.shift(); return; } const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy), v = 1.3 * dt; p.what = s0.what; p.a = Math.min(1, p.a + dt * 2);
       const last = s0.walk.length === 1, near = others(p);
@@ -698,12 +718,12 @@ function stepMoves(dt) {
       if (!step && !block && !freeAt(p.fl, p.x, p.y) && can(ux, uy, false)) step = [ux, uy];   // le long d'un meuble : on suit le chemin
       if (step) { p.x += step[0] * v; p.y += step[1] * v; p.stuck = 0; p.waitZ = 0; p.wait2 = Math.max(0, (p.wait2 || 0) - dt * 2); }
       else { p.stuck = (p.stuck || 0) + dt;
-        if (p.stuck > .8 && block) { if (party && !block.leaving && block.plan[0] && block.plan[0].dance != null) { block.plan = []; nextPlan(block); }   // quelqu'un danse sur le passage : il va danser plus loin
+        if (p.stuck > .8 && block) { if (!block.leaving && block.plan[0] && block.plan[0].dance != null) { block.plan = []; nextPlan(block); }   // quelqu'un danse sur le passage : il va danser plus loin
           else if (!walking(block) && block.what !== 'attend') { const bx = block.x - p.x, by = block.y - p.y, bl = Math.hypot(bx, by) || 1; for (const sg of [1, -1]) { const nx = block.x - by / bl * .05 * sg + bx / bl * .02, ny = block.y + bx / bl * .05 * sg + by / bl * .02; if (freeAt(block.fl, nx, ny) && zoneOf(block.fl, nx, ny) < 0) { block.x = nx; block.y = ny; break; } } } }   // il se décale pour laisser passer
         if (p.stuck > 2 && p.stuck - dt <= 2) reroute(p, s0);
         if (p.stuck > 4) { p.stuck = 0; if (!p.plan.some(st => st.up || st.down || st.out || st.dj)) p.plan = [{ dance: 2 + rnd() * 2 }]; } }
       if ((p.wait2 || 0) > 6) { p.wait2 = 0; p.stuck = 0; if (!p.plan.some(st => st.up || st.down || st.out || st.dj)) p.plan = [{ dance: 1.5 + rnd() * 2 }]; } }
-    else if (s0.dance != null) { p.what = 'danse'; s0.dance -= dt; if (s0.dance <= 0) p.plan.shift(); }
+    else if (s0.dance != null) { p.what = party ? 'danse' : 'discute'; s0.dance -= dt; if (s0.dance <= 0) p.plan.shift(); }
     else if (s0.swim != null) { s0.t = (s0.t || 0) + dt; p.what = 'nage'; s0.swim -= dt; if (s0.swim <= 0) { p.swimming = false; p.x = 5.0; p.y = 4.5; p.plan.shift(); } else { p.swimming = true; const k = crowd.indexOf(p), u = (s0.t * .12 + k * .37) % 2, f = u < 1 ? u : 2 - u; p.x = 1.8 + f * 6.8; p.y = 1.25 + (k % 4) * .8 + .15 * Math.sin(s0.t * .5); p.dir = u < 1 ? 1 : -1; } }
     else if (s0.up || s0.down) { if (!s0.t && (stairsBusy(p) || (s0.down && corrBusy(p)))) { p.what = 'attend'; p.waitZ = (p.waitZ || 0) + dt; if (p.waitZ > 6 && !p.plan.some(st => st.out || st.dj)) { p.waitZ = 0; p.plan = []; nextPlan(p, true); } return; } p.waitZ = 0; s0.t = (s0.t || 0) + dt; const k = Math.min(1, s0.t / 3.2);  // 3 s sur l'escalier
       if (s0.up) { if (k < .55) { const u = k / .55; p.fl = 'rdc'; p.x = 1.0; p.y = 8.95 - u * 4.1; p.z = u * 3.6; p.a = u > .85 ? (1 - u) / .15 : 1; } else { const u = (k - .55) / .45; p.fl = 'etage'; p.x = 1.0; p.y = 5.1 - u * .8; p.z = -.6 + u * .6; p.a = u; } p.what = 'monte à l\'étage'; }
@@ -716,12 +736,27 @@ function swimmer(x, y, col, skin, label, dir) { const q = P(x, y, .05), s = S * 
   const arm = Math.sin(T * 5), ah = P(x + dir * .35, y + .25 * arm, .1 + .15 * Math.max(0, arm)); g.strokeStyle = rgba(col, .9); g.lineWidth = s * .1; g.beginPath(); g.moveTo(...q); g.lineTo(...ah); g.stroke();
   g.fillStyle = skin; g.beginPath(); g.arc(q[0], q[1] - s * .05, s * .2, 0, 7); g.fill();
   g.font = '800 10px system-ui'; g.textAlign = 'center'; g.fillStyle = rgba(col, .95); g.fillText('nage', q[0], q[1] - s * .55); g.fillStyle = '#fff'; g.fillText(label, q[0], q[1] - s * .3); g.textAlign = 'start'; }
+// dans le jacuzzi : buste et tête hors de l'eau (sub : 0 sur le bord, 1 assis au fond)
+function bather(x, y, col, skin, label, what, sub, id) { const q = P(x, y, .12), s = S * cam.z, hv = 1.0 - .25 * sub, hb = q[1] - s * hv - Math.sin(T * 1.4 + x) * 1.2;
+  g.fillStyle = shade(col, .3); g.beginPath(); g.roundRect(q[0] - s * .26, hb + s * .35, s * .52, s * (hv - .35), s * .18); g.fill(); g.strokeStyle = rgba(col, .9); g.lineWidth = 2; g.stroke();
+  g.fillStyle = skin; g.beginPath(); g.arc(q[0], hb + s * .15, s * .22, 0, 7); g.fill(); g.fillStyle = col; g.fillRect(q[0] - s * .2, hb + s * .06, s * .4, s * .07);
+  g.save(); g.translate(q[0], q[1]); g.scale(1, .42); g.fillStyle = 'rgba(120,230,255,.45)'; g.beginPath(); g.arc(0, 0, s * .42, 0, 7); g.fill();   // l'eau autour de la taille
+  for (let i = 0; i < 2; i++) { const r = (T * .6 + i / 2 + x) % 1; g.strokeStyle = `rgba(255,255,255,${.45 * (1 - r)})`; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, s * (.45 + r * .6), 0, 7); g.stroke(); } g.restore();
+  const hy = hb - s * .2; g.textAlign = 'center'; g.font = '700 12px system-ui'; g.fillStyle = '#fff'; g.fillText(label, q[0], hy);
+  g.font = '600 10px system-ui'; g.fillStyle = rgba(col, .95); g.fillText(what, q[0], hy - 13); g.textAlign = 'start'; hits.push({ id, x0: q[0] - s * .6, x1: q[0] + s * .6, y0: hy - 24, y1: q[1] + 6 }); }
+let sofaQ = [];   // invités sur le canapé de l'étage : dessinés par le canapé (entre le dossier et la branche de devant)
+const watchingTv = () => crowd && crowd.some(p => !p.gone && p.act && p.act.kind === 'sofa' && p.act.ph === 1);
 function partyGuests(items) {
   if (!crowd) initCrowd(); const dt = Math.min(.1, Math.max(0, T - lastT)); lastT = T; stepCrowd(dt); const fl = vfloor();
   crowd.forEach((p, k) => { if (p.gone || p.wait > 0 || p.fl !== fl) return; if (party && p.id === 'lou' && false) return;
     if (p.dj) return; const ex = EXTRA.find(e => e[0] === p.id), c = ex ? null : ST.contacts.find(x => x.id === p.id); if (!c && !ex) return; const seed = [...p.id].reduce((n, ch) => n + ch.charCodeAt(0), 0), gen = ex ? ex[2] : genre(p.id);
     const col = GCOL[gen], skin = gen === 'r' ? '#b8c4d0' : SKINS[seed % SKINS.length], name = ex ? ex[1].toUpperCase() : c.name.split(' ')[0].replace(/[«»"]/g, '').toUpperCase();
     if (p.swimming) { items.push([7.05, () => swimmer(p.x, p.y, col, skin, name, p.dir || 1)]); return; }
+    const al = () => Math.max(0, Math.min(1, p.a));
+    if (p.act && p.act.kind === 'jac') { const r = Math.hypot(p.x - 4.0, p.y - 7.0); if (r < 1.25) { const sub = Math.min(1, (1.25 - r) / .4); items.push([12.02 + (p.x + p.y) * .001, () => { g.save(); g.globalAlpha = al(); bather(p.x, p.y, col, skin, name, p.what, sub, 'g' + k); g.restore(); }]); return; } }
+    if (p.act && p.act.kind === 'sauna') { const v = Math.max(0, Math.min(1, (p.x - 14.0) / .5)); if (v <= 0) return;   // dans le sauna : on ne le voit plus
+      items.push([personKey(fl, p.x, p.y), () => { g.save(); g.globalAlpha = al() * v; person(p.x, p.y, 0, name, col, skin, 'g' + k, 'stand', p.what); g.restore(); }]); return; }
+    if (p.act && p.act.kind === 'sofa') { const sit = p.act.ph === 1; sofaQ.push([p.x + p.y, () => { g.save(); g.globalAlpha = al(); person(p.x, p.y, sit ? .55 : 0, name, col, skin, 'g' + k, sit ? 'sit' : 'stand', p.what); g.restore(); }]); return; }
     const onStairs = p.z !== 0, dancing = p.what === 'danse', bx = p.x + (dancing ? .08 * Math.sin(T * 3.1 + seed) : 0), by = p.y + (dancing ? .08 * Math.cos(T * 2.3 + seed) : 0);
     const key = onStairs ? (fl === 'rdc' ? 8.6 : 7.05) : personKey(fl, bx, by), bob = dancing ? .18 * PULSE() : (p.what === 'discute' ? 0 : .05 * Math.abs(Math.sin(T * 8)));
     items.push([key, () => { g.save(); g.globalAlpha = Math.max(0, Math.min(1, p.a)); person(bx, by, p.z + bob, name, col, skin, 'g' + k, 'stand', p.what); g.restore(); }]); });
@@ -740,7 +775,7 @@ function partyFx() {
   g.restore();
 }
 
-function drawVilla(items) { (vfloor() === 'rdc' ? villaRdc : villaEtage)(items); partyFurniture(items); items.push([30, vdrone]);
+function drawVilla(items) { sofaQ = []; (vfloor() === 'rdc' ? villaRdc : villaEtage)(items); partyFurniture(items); items.push([30, vdrone]);
   if (party) robotItem = null; if (here()) partyGuests(items); }   // à la villa, les invités vont et viennent (jusqu'à 4, et 10 personnes en soirée)
 // ── rez-de-chaussée : spa (piscine, jacuzzi, sauna, transats, cave) / cuisine + salle à manger, escalier
 function villaRdc(items) {
@@ -751,11 +786,11 @@ function villaRdc(items) {
   else items.push([7, () => { poly([P(1.0, .8), P(9.5, .8), P(9.5, 4.0), P(1.0, 4.0)], null, rgba('#ffd27a', .35), 1); label3(5.2, 2.4, .1, 'EMPLACEMENT PISCINE'); }]);
   if (isOn('piscine')) items.push([12.3, () => [7.5, 8.6, 9.7].forEach(x => { box(x, 5.2, 0, .7, 1.8, .3, '#f0ece4', { line: '#ffd27a' }); box(x, 5.2, .3, .7, .5, .35, '#f0ece4'); })]);
   if (isOn('jacuzzi')) items.push([12, () => { const k = pop('jacuzzi'); g.save(); g.globalAlpha = k; roundWater(4.0, 7.0, 1.3); g.restore(); anchor('jacuzzi'); steam(4.0, 7.0, .1, 5); hitPts('jacuzzi', [P(2.5, 5.5), P(5.5, 8.5)]); }]);
-  if (isOn('sauna')) items.push([12.5, () => { const k = pop('sauna'), x = 11.4, y = .3, w = 2.6, d = 2.8, h = 2.6 * k;
+  if (isOn('sauna')) items.push([12.5, () => { const k = pop('sauna'), inS = crowd && here() ? crowd.filter(p => !p.gone && p.act && p.act.kind === 'sauna' && p.x < 14.0).length : 0, x = 11.4, y = .3, w = 2.6, d = 2.8, h = 2.6 * k;
     box(x, y, 0, w, d, .12, '#3a2a1c'); box(x, y, .12, w, d, h, '#8a5a32', { line: '#ffb84d', id: 'sauna' });
     for (let i = 1; i < 5; i++) line3('rgba(40,20,10,.5)', 1, [x + w, y, .12 + i * h / 5], [x + w, y + d, .12 + i * h / 5]);
-    poly([P(x + w, y + d * .55, .15), P(x + w, y + d * .9, .15), P(x + w, y + d * .9, h - .1), P(x + w, y + d * .55, h - .1)], rgba('#ffd27a', .25 + .2 * N), rgba('#ffd27a', .8), 1.5);
-    steam(x + w / 2, y + d / 2, h + .1, 4); label3(x + w / 2, y + d / 2, h + .5, 'SAUNA'); }]);
+    poly([P(x + w, y + d * .55, .15), P(x + w, y + d * .9, .15), P(x + w, y + d * .9, h - .1), P(x + w, y + d * .55, h - .1)], rgba('#ffd27a', .25 + .2 * N + (inS ? .25 : 0)), rgba('#ffd27a', .8), 1.5);
+    steam(x + w / 2, y + d / 2, h + .1, inS ? 7 : 4); label3(x + w / 2, y + d / 2, h + .5, inS ? `SAUNA · ${inS}` : 'SAUNA'); }]);
   if (isOn('cave')) items.push([15.5, () => { const k = pop('cave'); box(12.0, 6.8, 0, 3.0, 1.0, 1.1 * k, '#5a3a22', { line: '#ffd27a', id: 'cave' }); box(11.95, 6.75, 1.1 * k, 3.1, 1.1, .06, '#7a5232');
     for (let i = 0; i < 10; i++) { const q = P(12.2 + i * .27, 7.8, .3 + (i % 3) * .25); g.fillStyle = i % 2 ? '#7a1a2a' : '#2a4a1a'; g.fillRect(q[0] - 2, q[1] - 6, 4, 8); } }]);
   // escalier vers l'étage (on le touche pour monter)
@@ -769,7 +804,13 @@ function villaRdc(items) {
     line3(rgba('#ffffff', .35), 1, [hx + (ex - hx) * .25, hy + (ey - hy) * .25, 2.2], [hx + (ex - hx) * .55, hy + (ey - hy) * .55, 1.6]); line3(rgba('#9ff0ff', .7), 2, [hx + (ex - hx) * .85, hy + (ey - hy) * .85, 1.1], [hx + (ex - hx) * .85, hy + (ey - hy) * .85, 1.5]);
     neonLine('#ffd27a', 2, [x0 - .18, RD - .06, 2.8], [x1 + .18, RD - .06, 2.8]); label3((x0 + x1) / 2, RD - .06, 3.15, 'ENTRÉE'); }]);
   items.push([16.2, () => wallSeg(0, 9.3, 9.6, 9.3, 1.0, '#3a3030', '#ffd27a')]); items.push([16.6, () => wallSeg(10.8, 9.3, RW, 9.3, 1.0, '#3a3030', '#ffd27a')]);   // deux morceaux : on peut se tenir dans la porte
-  items.push([18, () => { box(.05, 9.6, 0, .9, 3.3, .95, '#e8e4dc', { line: '#ffd27a' }); box(.03, 9.6, .95, .94, 3.3, .06, '#ffffff'); box(.05, 11.9, 0, .9, 1.0, 2.6, '#c8ccd4', { line: '#ffd27a' }); }]);
+  items.push([18, () => { box(.05, 9.6, 0, .9, 3.3, .95, '#e8e4dc', { line: '#ffd27a' }); box(.03, 9.6, .95, .94, 3.3, .06, '#ffffff'); box(.05, 11.9, 0, .9, 1.0, 2.6, '#c8ccd4', { line: '#ffd27a' });
+    // frigo américain : congélateur en haut, deux poignées, écran et distributeur d'eau
+    const X = .96; line3('rgba(60,64,74,.8)', 1.5, [X, 11.9, 1.75], [X, 12.9, 1.75]); line3('rgba(60,64,74,.6)', 1, [X, 12.4, .05], [X, 12.4, 1.75]);
+    [[12.3, .9, 1.5], [12.5, .9, 1.5], [12.15, 1.9, 2.4]].forEach(([y, a, b]) => line3('#f4f6fa', 3, [X + .03, y, a], [X + .03, y, b]));
+    poly([P(X, 12.6, 1.35), P(X, 12.82, 1.35), P(X, 12.82, 1.55), P(X, 12.6, 1.55)], rgba('#2bf0ff', .55 + .25 * N), rgba('#2bf0ff', .9), 1);   // écran du frigo
+    poly([P(X, 12.6, .95), P(X, 12.82, .95), P(X, 12.82, 1.2), P(X, 12.6, 1.2)], '#3a3e48', 'rgba(255,255,255,.3)', 1);   // distributeur
+    const ic = P(X, 12.71, 1.45); g.fillStyle = '#dffbff'; g.font = '700 7px system-ui'; g.textAlign = 'center'; g.fillText('4°', ic[0], ic[1] + 2); g.textAlign = 'start'; }]);
   items.push([20, () => { box(3.2, 10.6, 0, 3.0, 1.1, .95, '#e8e4dc', { line: '#ffd27a', id: 'cuisine' }); box(3.15, 10.55, .95, 3.1, 1.2, .06, '#ffffff');
     [3.8, 4.7, 5.6].forEach(x => { line3('rgba(220,210,190,.4)', 1, [x, 11.1, RH], [x, 11.1, 2.4]); const l = P(x, 11.1, 2.35); glow(l[0], l[1] + 6, 22, '#ffd27a', .6); }); }]);
   items.push([21, () => { [[8.5, 10.9], [8.5, 11.5]].forEach(([x, y]) => box(x, y, 0, .4, .4, .45, '#2a2220')); anchor('table'); // tabourets du fond, derrière la table
@@ -822,9 +863,19 @@ function villaEtage(items) {
   items.push([16, () => { const x = 10.6, y = 5.0, c = '#e8dcc8', l = '#ffd27a';
     box(x, y, 0, .9, 3.6, .55, c, { line: l, id: 'canape' }); box(x, y, .55, .3, 3.6, .5, c, { line: l }); box(x + .9, y, 0, 2.4, .9, .55, c, { line: l }); box(x + .3, y, .55, 3.0, .3, .5, c, { line: l });
     box(12.0, 6.3, 0, 1.6, 1.2, .35, '#5a3a22', { line: l }); bougie(12.4, 6.7, .35); vase(13.1, 6.9, .35, '#2bf0ff', .25); box(12.3, 7.1, .35, .4, .25, .05, '#ff7cc4'); // table basse au creux du U
-    anchor('canape'); box(x + .9, y + 2.7, 0, 2.4, .9, .55, c, { line: l }); }]);
+    anchor('canape'); sofaQ.sort((a, b) => a[0] - b[0]).forEach(q => q[1]()); box(x + .9, y + 2.7, 0, 2.4, .9, .55, c, { line: l }); }]);
   if (isOn('ecran')) items.push([19.5, () => { const k = pop('ecran'); box(15.2, 4.6, 0, .5, 3.2, .5, '#141220', { line: '#ffd27a', id: 'ecran' });
-    const f = [P(15.3, 4.7, .6), P(15.3, 7.7, .6), P(15.3, 7.7, .6 + 1.7 * k), P(15.3, 4.7, .6 + 1.7 * k)]; poly(f, `hsla(${(T * 20) % 360},70%,45%,.9)`, rgba('#ffd27a', .9), 2); const c = P(15.2, 6.2, 1.4); glow(c[0], c[1], 80, '#ffd27a', .25); }]);
+    const z0 = .6, zh = 1.7 * k, f = [P(15.3, 4.7, z0), P(15.3, 7.7, z0), P(15.3, 7.7, z0 + zh), P(15.3, 4.7, z0 + zh)], c = P(15.2, 6.2, 1.4);
+    if (!watchingTv()) { poly(f, '#0a0c18', rgba('#ffd27a', .9), 2); const d = P(15.3, 7.5, z0 + .12); g.fillStyle = rgba('#ff3f5a', .5 + .4 * Math.sin(T * 2)); g.fillRect(d[0] - 1.5, d[1] - 1.5, 3, 3); glow(c[0], c[1], 60, '#ffd27a', .12); return; }   // en veille
+    // quelqu'un regarde : un programme (ciel, ville qui défile, sous-titres), l'image clignote et éclaire le canapé
+    const sc = Math.floor(T / 6) % 3, cols = ['#ff3fa4', '#2bf0ff', '#ffb84d'], cc = cols[sc], fl = .75 + .25 * Math.sin(T * 13) * Math.sin(T * 7.3);
+    poly(f, `hsla(${[300, 190, 35][sc]},70%,${18 + 10 * fl}%,1)`, rgba('#ffd27a', .9), 2);
+    g.save(); poly(f); g.clip(); const S3 = (u, v) => P(15.3, 4.7 + 3.0 * u, z0 + zh * v);
+    for (let i = 0; i < 9; i++) { const u = ((i * .13 + T * .08 * (sc + 1)) % 1.1) - .05, hgt = .15 + ((i * 37) % 7) / 16; poly([S3(u, 0), S3(u + .08, 0), S3(u + .08, hgt), S3(u, hgt)], rgba('#05060a', .85)); }   // silhouettes d'immeubles qui défilent
+    const sun = S3(.3 + .1 * Math.sin(T * .4), .7); glow(sun[0], sun[1], 18, cc, .9); [.12, .9].forEach(v => { const a = S3(.15, v), b = S3(.85, v); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); });
+    const sub = S3(.5, .16); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(sub[0] - 14, sub[1] - 2, 28 * (.5 + .5 * Math.abs(Math.sin(T * .9))), 2); g.restore();
+    glow(c[0], c[1], 90, cc, .3 * fl); const sp = P(12.6, 6.6, .9); glow(sp[0], sp[1], 110, cc, .14 * fl);   // la lumière de l'écran sur le canapé
+    g.save(); g.globalCompositeOperation = 'lighter'; poly([P(15.25, 4.8, z0 + zh), P(15.25, 7.6, z0 + zh), P(12.0, 8.4, .4), P(12.0, 5.2, .4)], rgba(cc, .05 * fl)); g.restore(); }]);
   // bureau netrun (Breach) : chaise derrière (assise, invité, dossier)
   items.push([22.5, () => { const pro = isOn('salle'), k = pro ? pop('salle') : 1;
     box(11.0, 10.4, 0, 2.6, 1.2, .8, '#1a1830', { line: '#ffd27a', id: 'bureau' });
