@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#0A1418">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:title" content="Halo · Launcher Android épuré">
+<meta property="og:image" content="https://cyberdeck.eu1z.com/Halo/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Un écran d'accueil calme, fluide et à tes couleurs. Gratuit, sans publicité.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -256,6 +260,112 @@
   .v-add { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
   .v-hint { margin-top: auto; text-align: center; font-size: 7px; color: rgba(255,255,255,.75); padding: 0 34px 14px; line-height: 1.5; }
   .v-gear { position: absolute; right: 12px; bottom: 22px; width: 24px; } .v-gear svg { width: 12px; height: 12px; }
+  /* ── maquette : nouveautés ── */
+  .mock { position: relative; z-index: 2; text-align: center; font-size: 13px; color: var(--faint); padding: 8px 16px; border-bottom: 1px solid var(--line); background: #081014; }
+  .nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  @media (max-width: 560px) { .nav a:not(:last-child) { display: none; } }
+  .chip.new { border-color: rgba(155,234,211,.5); color: var(--accent); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; color: #0A1414; background: var(--accent); border-radius: 999px; padding: 3px 11px; margin-bottom: 14px; }
+  .spot { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 56px; align-items: center; }
+  .spot.rev > :first-child { order: 2; }
+  @media (max-width: 860px) { .spot { grid-template-columns: minmax(0,1fr); gap: 36px; } .spot.rev > :first-child { order: 0; } }
+  .spot .sub { margin-bottom: 24px; }
+  .show { display: flex; flex-direction: column; align-items: center; }
+  .pts { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }
+  .pts li { position: relative; padding-left: 22px; color: var(--text); }
+  .pts li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .small { color: var(--faint); font-size: 14px; margin: 0; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--dim); cursor: pointer; transition: background .2s, color .2s; }
+  .pick button[aria-pressed="true"], .pick button[aria-selected="true"] { background: var(--accent); color: #0A1414; border-color: var(--accent); font-weight: 600; }
+  .pick button:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+  /* haut du téléphone avec l'îlot */
+  .ptop { position: relative; width: min(100%, 420px); height: 190px; border-radius: 48px 48px 0 0; background: #05090B; padding: 10px 10px 0; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 30px 80px rgba(0,0,0,.5);
+    -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+  .ptop::before { content: ""; position: absolute; inset: 10px 10px 0; border-radius: 40px 40px 0 0; background:
+      radial-gradient(60% 70% at 20% 30%, rgba(155,234,211,.35), transparent 70%), radial-gradient(50% 60% at 85% 40%, rgba(127,214,255,.3), transparent 70%), #0A161B; }
+  .ptop-sb { position: absolute; top: 34px; left: 34px; right: 34px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #fff; }
+  .ptop-sb .bt { width: 24px; height: 12px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,.8); padding: 1.5px; } .ptop-sb .bt i { display: block; width: 70%; height: 100%; border-radius: 2px; background: #fff; }
+  .di .lbl { overflow: hidden; text-overflow: ellipsis; }
+  .di .x { min-width: 0; }
+  .di { position: absolute; z-index: 1; top: 24px; left: 50%; transform: translateX(-50%); height: 40px; width: 120px; border-radius: 22px; background: #000; color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; font-size: 14px; white-space: nowrap; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(155,234,211,.2); transition: width .45s cubic-bezier(.3,1.3,.5,1), height .45s cubic-bezier(.3,1.3,.5,1); }
+  .di.big { height: 46px; }
+  .di .cam { width: 13px; height: 13px; border-radius: 50%; background: #101820; box-shadow: inset 0 0 0 3px #1d2a33; flex: none; }
+  .di .x { display: flex; align-items: center; gap: 8px; animation: fade .35s ease both; }
+  .di svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .di .a { color: var(--accent); }
+  .di .art { width: 26px; height: 26px; border-radius: 7px; background: linear-gradient(135deg,#FF9EC4,#B7A6FF); flex: none; }
+  .di.tuck { width: 26px !important; padding: 0; justify-content: center; height: 26px; top: 31px; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .cap { color: var(--dim); text-align: center; margin: -40px 0 0; min-height: 3.2em; max-width: 26em; }
+  .eq { display: flex; gap: 3px; align-items: flex-end; height: 14px; }
+  .eq i, .v-eq i { width: 3px; border-radius: 2px; background: var(--accent); animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2), .v-eq i:nth-child(2) { animation-delay: .2s; } .eq i:nth-child(3), .v-eq i:nth-child(3) { animation-delay: .4s; }
+  @keyframes eq { 0%,100% { height: 30%; } 50% { height: 100%; } }
+  /* îlot dans les téléphones dessinés */
+  .v-isl { position: absolute; z-index: 3; top: 7px; left: 50%; transform: translateX(-50%); height: 19px; width: 96px; border-radius: 12px; background: #000;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 6px; box-shadow: 0 0 0 1px rgba(155,234,211,.2); }
+  .v-isl.sm { width: 52px; justify-content: center; }
+  .v-cam { width: 7px; height: 7px; border-radius: 50%; background: #101820; box-shadow: inset 0 0 0 2px #1d2a33; }
+  .v-art { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg,#FF9EC4,#B7A6FF); }
+  .v-eq { display: flex; gap: 1.5px; align-items: flex-end; height: 8px; } .v-eq i { width: 1.5px; }
+  .v-side-old { position: absolute; z-index: 3; top: 24%; bottom: 30%; width: 2px; border-radius: 2px; background: linear-gradient(#B7A6FF, #7FD6FF); box-shadow: 0 0 10px 2px rgba(127,214,255,.45); }
+  .v-side.l { left: 2px; } .v-side.r { right: 2px; }
+  .phone.sp { position: relative; width: 250px; }
+  .sp .scr { background: #0A161B; }
+  .sp-clock { position: absolute; top: 46px; left: 18px; color: #fff; } .sp-clock b { display: block; font-size: 44px; font-weight: 200; line-height: 1; } .sp-clock span { font-size: 11px; opacity: .8; }
+  .sp-grid { position: absolute; left: 16px; right: 16px; bottom: 26px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px 12px; }
+  /* barre latérale : pilule flottante en verre sombre, comme dans Halo */
+  .side { position: absolute; z-index: 3; top: 74px; right: 6px; width: 48px; padding: 8px 6px; display: grid; gap: 7px; border-radius: 25px;
+    background: rgba(34,28,52,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.4); animation: slide 4.5s ease-in-out infinite; }
+  .side.left { right: auto; left: 6px; animation-name: slideL; }
+  .side .si { position: relative; display: block; }
+  .side .si .v-ri { width: 100%; box-shadow: none; }
+  .side .si.dot::after { content: ""; position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; border-radius: 50% 50% 50% 0; background: #B7A6FF; }
+  .side .all { aspect-ratio: 1; border-radius: 12px; background: rgba(255,255,255,.12); display: grid; grid-template-columns: 7px 7px; gap: 2.5px; place-content: center; }
+  .side .all i { width: 7px; height: 7px; border-radius: 2px; background: #fff; }
+  @keyframes slide { 0%,12% { transform: translateX(130%); } 28%,82% { transform: none; } 96%,100% { transform: translateX(130%); } }
+  @keyframes slideL { 0%,12% { transform: translateX(-130%); } 28%,82% { transform: none; } 96%,100% { transform: translateX(-130%); } }
+  .mw { background: radial-gradient(70% 45% at 30% 20%, rgba(255,158,196,.4), transparent 70%), radial-gradient(60% 45% at 80% 70%, rgba(183,166,255,.4), transparent 70%), #120E1C !important; }
+  /* lumière musicale : en haut à droite et en bas à gauche, le long des coins arrondis (comme dans Halo) */
+  .edge { position: absolute; z-index: 2; width: 70%; height: 46%; pointer-events: none; border: 3px solid #FF9EC4; box-shadow: 0 0 18px 3px rgba(255,158,196,.55), inset 0 0 22px 2px rgba(255,158,196,.35);
+    animation: breathe 2.4s ease-in-out infinite; }
+  .edge.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 32px 0 0;
+    -webkit-mask: radial-gradient(130% 130% at 100% 0, #000 35%, transparent 72%); mask: radial-gradient(130% 130% at 100% 0, #000 35%, transparent 72%); }
+  .edge.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 32px; border-color: #B7A6FF; box-shadow: 0 0 18px 3px rgba(183,166,255,.55), inset 0 0 22px 2px rgba(183,166,255,.35);
+    -webkit-mask: radial-gradient(130% 130% at 0 100%, #000 35%, transparent 72%); mask: radial-gradient(130% 130% at 0 100%, #000 35%, transparent 72%); animation-delay: 1.2s; }
+  .edge.sm { border-width: 2px; border-color: #9BEAD3; box-shadow: 0 0 12px 2px rgba(155,234,211,.5), inset 0 0 14px 1px rgba(155,234,211,.3); }
+  .edge.sm.tr { border-radius: 0 32px 0 0; } .edge.sm.bl { border-color: #7FD6FF; border-radius: 0 0 0 32px; box-shadow: 0 0 12px 2px rgba(127,214,255,.5), inset 0 0 14px 1px rgba(127,214,255,.3); }
+  @keyframes breathe { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+  .vol { position: absolute; left: 14px; top: 120px; width: 34px; height: 170px; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .vol i { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(rgba(255,232,240,.9), rgba(255,200,222,.75)); }
+  .vol svg { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 14px; height: 14px; color: #3A2232; }
+  .mcard { position: absolute; left: 14px; right: 14px; bottom: 30px; display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 18px; color: #fff;
+    background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,200,222,.25); }
+  .mcard .v-cover { width: 46px; height: 46px; background: linear-gradient(135deg,#FF9EC4,#B7A6FF); }
+  .mcard > div:last-child { flex: 1; } .mcard b { display: block; font-size: 12px; font-weight: 500; } .mcard span { font-size: 10px; opacity: .7; }
+  .mbar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 7px; } .mbar i { display: block; width: 42%; height: 100%; border-radius: 3px; background: #FFC8DE; }
+  @media (prefers-reduced-motion: reduce) { .side, .edge, .eq i, .v-eq i { animation: none; } .eq i, .v-eq i { height: 70%; } .di { transition: none; } }
+  .sp-grid .v-ri { width: 100%; }
+  /* FAQ */
+  .faq { display: grid; gap: 10px; max-width: 820px; }
+  .faq details { border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.03); transition: background .2s; }
+  .faq details[open] { background: rgba(255,255,255,.06); }
+  .faq summary { cursor: pointer; list-style: none; padding: 16px 52px 16px 20px; min-height: 44px; font-weight: 500; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; position: absolute; right: 22px; top: 50%; width: 9px; height: 9px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-70%) rotate(45deg); transition: transform .25s; }
+  .faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  .faq summary:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; border-radius: 18px; }
+  .faq details p { margin: 0; padding: 0 20px 18px; color: var(--dim); }
+  /* langue */
+  .hright { display: flex; align-items: center; gap: 18px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .lang button { font: inherit; font-size: 13px; font-weight: 600; min-width: 40px; min-height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--dim); cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #0A1414; }
+  .lang button:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
 </style>
 </head>
 <body>
@@ -264,7 +374,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="./"><img src="icon.svg" alt="">Halo</a>
-    <a class="navlink" href="#fonctions">Fonctions</a>
+    <div class="hright"><nav class="nav"><a class="navlink" href="#ilot" data-en="Island">Îlot</a><a class="navlink" href="#cote" data-en="Side bar">Barre latérale</a><a class="navlink" href="#fonctions" data-en="Features">Fonctions</a></nav><div class="lang" role="group" aria-label="Langue / Language"><button type="button" id="lfr">FR</button><button type="button" id="len">EN</button></div></div>
   </div>
 </header>
 
@@ -272,21 +382,21 @@
   <div class="wrap">
     <section class="hero">
       <div>
-        <div class="eyebrow">Launcher Android</div>
-        <h1>Ton téléphone,<br><b>plus calme.</b></h1>
-        <p class="lead">Halo remplace ton écran d'accueil par un espace épuré, fluide et à tes couleurs : du verre givré, des widgets utiles, un centre de contrôle et rien de superflu.</p>
+        <div class="eyebrow" data-en="New · dynamic island">Nouveau · îlot dynamique</div>
+        <h1 data-en="Your phone,&lt;br&gt;&lt;b&gt;calm and alive.&lt;/b&gt;">Ton téléphone,<br><b>calme et vivant.</b></h1>
+        <p class="lead" data-en="A clean, fluid home screen in your colours. And now, an island around the camera that comes alive when something happens.">Un écran d'accueil épuré, fluide et à tes couleurs. Et maintenant, un îlot autour de la caméra qui s'anime quand il se passe quelque chose.</p>
         <a class="cta dl" href="telecharger/" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          Télécharger l'APK
+          <span data-en="Download the APK">Télécharger l'APK</span>
         </a>
-        <div class="meta" id="ver">Android 10 ou plus · fichier APK</div>
-        <div class="chips"><span class="chip">Gratuit</span><span class="chip">Sans publicité</span><span class="chip">Français · English</span><span class="chip">Mises à jour dans l'appli</span></div>
+        <div class="meta" id="ver" data-en="Android 10 or later · APK file">Android 10 ou plus · fichier APK</div>
+        <div class="chips"><span class="chip" data-en="Free">Gratuit</span><span class="chip" data-en="No ads">Sans publicité</span><span class="chip">Français · English</span><span class="chip" data-en="In-app updates">Mises à jour dans l'appli</span><span class="chip new" data-en="Dynamic island">Îlot dynamique</span></div>
       </div>
 
       <div class="stage" id="stage" aria-label="Aperçus de Halo : accueil, tiroir d'applis et centre de contrôle"><div class="stage-in" id="stagein">
         <!-- accueil -->
         <div class="phone"><div class="scr"><div class="v-wall"></div><div class="v-ui">
-          <div class="v-sb"><span>14:32</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-4M12 20v-9M18 20V6"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg><i class="v-batt">82</i></span></div>
+          <div class="v-isl"><span class="v-art"></span><span class="v-eq"><i></i><i></i><i></i></span></div><i class="edge tr sm"></i><i class="edge bl sm"></i>
           <div class="v-head"><div class="v-date">Lun. 23 nov.</div><div class="v-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Maison</div></div>
           <div class="v-tip"><svg viewBox="0 0 24 24" class="f" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></svg>Il gèlera (-4°) : couvre-toi bien.</div>
           <div class="v-search"><span>Rechercher</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></div>
@@ -355,35 +465,111 @@
     </section>
   </div>
 
+  <section class="block" id="ilot">
+    <div class="wrap spot">
+      <div>
+        <span class="tag reveal" data-en="New">Nouveau</span>
+        <h2 class="reveal" data-en="The dynamic island, &lt;b&gt;around your camera.&lt;/b&gt;">L'îlot dynamique, <b>autour de ta caméra.</b></h2>
+        <p class="sub reveal" data-en="At rest, it stays discreet. When something happens, it opens up. Tap it for the controls.">Au repos, il reste discret. Quand il se passe quelque chose, il s'ouvre. Touche-le pour les commandes.</p>
+        <div class="pick reveal" id="pick" role="tablist" aria-label="États de l'îlot"></div>
+      </div>
+      <div class="show reveal">
+        <div class="ptop"><div class="di" id="di"></div><div class="ptop-sb"><span>14:32</span><span class="bt"><i></i></span></div></div>
+        <p class="cap" id="cap"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="cote">
+    <div class="wrap spot rev">
+      <div>
+        <h2 class="reveal" data-en="Your favourites, &lt;b&gt;from the edge.&lt;/b&gt;">Tes favoris, <b>depuis le bord.</b></h2>
+        <p class="sub reveal" data-en="A quick-access bar slides in from the side of the screen, with your favourite apps.">Une barre d'accès rapide glisse du côté de l'écran, avec tes applis préférées.</p>
+        <ul class="pts reveal">
+          <li data-en="Swipe from the edge, or long-press.">Glisse depuis le bord, ou appui long.</li>
+          <li data-en="Left or right, as you like.">À gauche ou à droite, comme tu préfères.</li>
+          <li data-en="On the home screen, or everywhere, even inside your apps.">Sur l'accueil, ou partout, même dans tes applis.</li>
+        </ul>
+        <div class="pick reveal" id="sidepick"><button type="button" id="sl" data-en="Left edge">Bord gauche</button><button type="button" id="sr" aria-pressed="true" data-en="Right edge">Bord droit</button></div>
+      </div>
+      <div class="show reveal">
+        <div class="phone sp"><div class="scr"><div class="v-wall"></div>
+          <div class="v-isl sm"><span class="v-cam"></span></div>
+          <div class="sp-clock"><b>14:32</b><span>Lundi 23 novembre</span></div>
+          <div class="sp-grid"><div class="v-ri " style="background:linear-gradient(135deg,#FF6FA5,#B04CE0);color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div class="v-ri " style="background:#fff;color:#2846B8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div><div class="v-ri " style="background:#0E5E4A;color:#9BEAD3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></div><div class="v-ri " style="background:linear-gradient(135deg,#5AB4FF,#2F6FE0);color:#FFE27A"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div><div class="v-ri " style="background:#fff;color:#E5484D"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div><div class="v-ri " style="background:#E9F7EC;color:#2E9E4F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="v-ri " style="background:#111;color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="v-ri " style="background:linear-gradient(135deg,#FFB86B,#FF5E8A);color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div></div>
+          <div class="side" id="side"><span class="si dot"><div class="v-ri " style="background:linear-gradient(135deg,#FF6FA5,#B04CE0);color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div></span><span class="si dot"><div class="v-ri " style="background:#fff;color:#2846B8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div></span><span class="si"><div class="v-ri " style="background:linear-gradient(135deg,#5AB4FF,#2F6FE0);color:#FFE27A"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div></span><span class="si"><div class="v-ri " style="background:#E9F7EC;color:#2E9E4F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div></span><span class="si"><div class="v-ri " style="background:linear-gradient(135deg,#FFB86B,#FF5E8A);color:#fff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div></span><span class="si"><div class="v-ri " style="background:#fff;color:#E5484D"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div></span><span class="all" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="musique">
+    <div class="wrap spot">
+      <div>
+        <h2 class="reveal" data-en="Your music, &lt;b&gt;in light.&lt;/b&gt;">Ta musique, <b>en lumière.</b></h2>
+        <p class="sub reveal" data-en="When you play a song, the screen takes on its colours.">Quand tu écoutes un morceau, l'écran s'habille de ses couleurs.</p>
+        <ul class="pts reveal">
+          <li data-en="Lights along the edges, to the beat.">Des lumières sur les bords, au rythme du son.</li>
+          <li data-en="Halo&#x27;s colour follows the album cover.">La couleur de Halo suit la pochette.</li>
+          <li data-en="A glass volume bar, in your colours.">Une barre de volume en verre, à tes couleurs.</li>
+        </ul>
+        <p class="small reveal" data-en="The lights turn off during videos.">Les lumières s'éteignent pendant les vidéos.</p>
+      </div>
+      <div class="show reveal">
+        <div class="phone sp mu"><div class="scr"><div class="v-wall mw"></div>
+          <i class="edge tr"></i><i class="edge bl"></i>
+          <div class="v-isl"><span class="v-art"></span><span class="v-eq"><i></i><i></i><i></i></span></div>
+          <div class="vol"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></div>
+          <div class="mcard"><div class="v-cover"></div><div><b>Neon Skyline</b><span>Lumen</span><div class="mbar"><i></i></div></div></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="fonctions">
     <div class="wrap">
-      <h2 class="reveal">Tout ce qu'il faut, <b>rien de plus.</b></h2>
-      <p class="sub reveal">Chaque fonction est là quand tu en as besoin, et s'efface le reste du temps.</p>
+      <h2 class="reveal" data-en="Everything you need, &lt;b&gt;nothing more.&lt;/b&gt;">Tout ce qu'il faut, <b>rien de plus.</b></h2>
+      <p class="sub reveal" data-en="Every feature is there when you need it, and steps aside the rest of the time.">Chaque fonction est là quand tu en as besoin, et s'efface le reste du temps.</p>
       <div class="feats">
         <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div>
-          <h3>Verre givré</h3><p>Tiroir, dossiers et widgets en verre flou, aux couleurs de ton fond d'écran ou de ton thème.</p></div>
+          <h3 data-en="Frosted glass">Verre givré</h3><p data-en="Drawer, folders, widgets and volume in blurred glass, with a soft touch of your colour.">Tiroir, dossiers, widgets et volume en verre flou, avec une touche douce de ta couleur.</p></div>
         <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
-          <h3>Centre de contrôle</h3><p>Connexions, musique, luminosité, volume, lampe torche, à organiser librement, avec tes propres raccourcis.</p></div>
+          <h3 data-en="Control centre">Centre de contrôle</h3><p data-en="Connections, music, brightness, volume, flashlight, arranged freely, with your own shortcuts.">Connexions, musique, luminosité, volume, lampe torche, à organiser librement, avec tes propres raccourcis.</p></div>
         <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M12 5V3M5.6 6.6 4.2 5.2M18.4 6.6l1.4-1.4"/><path d="M3 16h18M6 20h12"/></svg></div>
-          <h3>Météo du jour</h3><p>Une phrase sous la date (« prends ton parapluie vers 14h ») et une page météo détaillée.</p></div>
+          <h3 data-en="Today&#x27;s weather">Météo du jour</h3><p data-en="A line under the date (“take your umbrella around 2 pm”) and a detailed weather page.">Une phrase sous la date (« prends ton parapluie vers 14h ») et une page météo détaillée.</p></div>
         <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg></div>
-          <h3>Gestes fluides</h3><p>Le tiroir et le centre de contrôle suivent ton doigt. Barre latérale sur les deux bords, double toucher pour verrouiller.</p></div>
+          <h3 data-en="One-handed gestures">Gestes à une main</h3><p data-en="Everything follows your finger. Swipe down at the bottom of the screen: the home screen comes within thumb&#x27;s reach.">Tout suit ton doigt. Glisse vers le bas en bas de l'écran : l'accueil descend à portée du pouce.</p></div>
         <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3>Profils selon le moment</h3><p>Travail, maison, soirée : selon l'heure et le Wi-Fi, une page, une couleur et des applis mises de côté.</p></div>
+          <h3 data-en="Profiles for every moment">Profils selon le moment</h3><p data-en="Work, home, evening: depending on the time and Wi-Fi, a page, a colour and apps set aside.">Travail, maison, soirée : selon l'heure et le Wi-Fi, une page, une couleur et des applis mises de côté.</p></div>
         <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
-          <h3>Recherche complète</h3><p>Applis, contacts, fichiers, réglages du téléphone et calculs, depuis un seul champ.</p></div>
+          <h3 data-en="Search that acts">Recherche qui agit</h3><p data-en="Apps, contacts, files and maths. Type “timer 10 min” or “flash”: done.">Applis, contacts, fichiers et calculs. Tape « minuteur 10 min » ou « lampe » : c'est fait.</p></div>
       </div>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
-      <h2 class="reveal">Installer Halo <b>en une minute.</b></h2>
-      <p class="sub reveal">Halo n'est pas sur le Play Store : il s'installe depuis le fichier APK, puis se met à jour tout seul depuis ses réglages.</p>
+      <h2 class="reveal" data-en="Install Halo &lt;b&gt;in a minute.&lt;/b&gt;">Installer Halo <b>en une minute.</b></h2>
+      <p class="sub reveal" data-en="Halo isn&#x27;t on the Play Store: it installs from the APK file, then updates itself from its settings.">Halo n'est pas sur le Play Store : il s'installe depuis le fichier APK, puis se met à jour tout seul depuis ses réglages.</p>
       <div class="steps">
-        <div class="step reveal"><h3>Télécharge l'APK</h3><p>Depuis ton téléphone Android, touche « Télécharger l'APK ».</p></div>
-        <div class="step reveal"><h3>Ouvre le fichier</h3><p>Android demande d'autoriser l'installation depuis ton navigateur : accepte pour cette fois.</p></div>
-        <div class="step reveal"><h3>Choisis Halo</h3><p>Appuie sur le bouton d'accueil et choisis Halo comme écran d'accueil par défaut.</p></div>
+        <div class="step reveal"><h3 data-en="Download the APK">Télécharge l'APK</h3><p data-en="On your Android phone, tap “Download the APK”.">Depuis ton téléphone Android, touche « Télécharger l'APK ».</p></div>
+        <div class="step reveal"><h3 data-en="Open the file">Ouvre le fichier</h3><p data-en="Android asks you to allow installs from your browser: accept it this once.">Android demande d'autoriser l'installation depuis ton navigateur : accepte pour cette fois.</p></div>
+        <div class="step reveal"><h3 data-en="Choose Halo">Choisis Halo</h3><p data-en="Press the home button and choose Halo as your default home screen.">Appuie sur le bouton d'accueil et choisis Halo comme écran d'accueil par défaut.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap">
+      <h2 class="reveal" data-en="Frequently asked &lt;b&gt;questions.&lt;/b&gt;">Questions <b>fréquentes.</b></h2>
+      <p class="sub reveal" data-en="What people often wonder before installing Halo.">Ce qu'on se demande souvent avant d'installer Halo.</p>
+      <div class="faq reveal">
+        <details><summary data-en="Why isn&#x27;t Halo on the Play Store?">Pourquoi Halo n'est pas sur le Play Store ?</summary><p data-en="Halo is an independent project, published directly on GitHub. Once installed, it updates itself from its settings.">Halo est un projet indépendant, publié directement sur GitHub. Une fois installé, il se met à jour tout seul depuis ses réglages.</p></details>
+        <details><summary data-en="Is it safe to install?">Est-ce sûr de l'installer ?</summary><p data-en="Yes. Halo is free, with no ads and no account. Android just asks you, once, to allow installs from your browser.">Oui. Halo est gratuit, sans publicité et sans compte. Android te demande juste, une seule fois, d'autoriser l'installation depuis ton navigateur.</p></details>
+        <details><summary data-en="How do I go back to my old home screen?">Comment revenir à mon ancien écran d'accueil ?</summary><p data-en="In Android&#x27;s settings, search for “home app” and pick the old one. You can also simply uninstall Halo.">Dans les réglages d'Android, cherche « appli d'accueil » et choisis l'ancien. Tu peux aussi simplement désinstaller Halo.</p></details>
+        <details><summary data-en="Why does the island need accessibility access?">Pourquoi l'îlot demande l'accessibilité ?</summary><p data-en="To show above your apps and know which one is open, for example to turn the lights off during a video. Halo doesn&#x27;t read what you type or what&#x27;s on screen.">Pour s'afficher par-dessus tes applis et savoir laquelle est ouverte, par exemple pour éteindre les lumières pendant une vidéo. Halo ne lit pas ce que tu tapes ni ce qui est à l'écran.</p></details>
+        <details><summary data-en="Where does my data go?">Où vont mes données ?</summary><p data-en="Your settings stay on your phone. Only the weather and the news fetch information from the Internet. A transfer to a new phone is encrypted and erased after 10 minutes.">Tes réglages restent sur ton téléphone. Seules la météo et les actualités vont chercher des informations sur Internet. Le transfert vers un nouveau téléphone passe chiffré et s'efface au bout de 10 minutes.</p></details>
+        <details><summary data-en="Is my phone compatible?">Mon téléphone est-il compatible ?</summary><p data-en="Halo runs on Android 10 or later. For an older phone, there&#x27;s Halo Lite (Android 5 or later).">Halo fonctionne sur Android 10 ou plus. Pour un téléphone plus ancien, il y a Halo Lite (Android 5 ou plus).</p></details>
       </div>
     </div>
   </section>
@@ -391,13 +577,13 @@
   <section class="block" id="lite">
     <div class="wrap lite">
       <div>
-        <h2 class="reveal">Un ancien téléphone ? <b>Halo Lite.</b></h2>
-        <p class="sub reveal">La version légère de Halo, pour les téléphones et tablettes de plusieurs années (Android 5 ou plus, 2 Go de mémoire suffisent). Moins de 100 Ko, elle démarre vite et consomme très peu : accueil, dock, tiroir en grille ou en liste, recherche et widgets Android, sans rien de superflu.</p>
+        <h2 class="reveal" data-en="An older phone? &lt;b&gt;Halo Lite.&lt;/b&gt;">Un ancien téléphone ? <b>Halo Lite.</b></h2>
+        <p class="sub reveal" data-en="The light version of Halo, for phones and tablets that are a few years old (Android 5 or later, 2 GB of memory is enough). Under 100 KB, it starts fast and uses very little: home screen, dock, grid or list drawer, search and Android widgets, with nothing superfluous.">La version légère de Halo, pour les téléphones et tablettes de plusieurs années (Android 5 ou plus, 2 Go de mémoire suffisent). Moins de 100 Ko, elle démarre vite et consomme très peu : accueil, dock, tiroir en grille ou en liste, recherche et widgets Android, sans rien de superflu.</p>
         <a class="cta2 reveal" href="lite/" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          Télécharger Halo Lite
+          <span data-en="Download Halo Lite">Télécharger Halo Lite</span>
         </a>
-        <div class="meta" id="lver">Android 5 ou plus · fichier APK</div>
+        <div class="meta" id="lver" data-en="Android 5 or later · APK file">Android 5 ou plus · fichier APK</div>
       </div>
     </div>
   </section>
@@ -405,11 +591,11 @@
   <section class="final">
     <div class="wrap">
       <img src="icon.svg" alt="" class="reveal">
-      <h2 class="reveal">Essaie Halo.</h2>
-      <p class="sub reveal">Gratuit, sans publicité, sans compte. Tes réglages restent sur ton téléphone.</p>
+      <h2 class="reveal" data-en="Try Halo.">Essaie Halo.</h2>
+      <p class="sub reveal" data-en="Free, no ads, no account. Your settings stay on your phone.">Gratuit, sans publicité, sans compte. Tes réglages restent sur ton téléphone.</p>
       <a class="cta dl reveal" href="telecharger/" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-        Télécharger l'APK
+        <span data-en="Download the APK">Télécharger l'APK</span>
       </a>
     </div>
   </section>
@@ -418,11 +604,11 @@
 <footer>
   <div class="wrap">
     <div class="credits">
-      <span>Imaginé et conçu par <b>Benjamin Lambot</b></span>
-      <span>Réalisé avec <b>Claude</b> (Anthropic)</span>
-      <a href="https://simonlacroix.net/" target="_blank" rel="noopener">Nom de domaine fourni par Simon Lacroix</a>
+      <span data-en="Imagined and designed by &lt;b&gt;Benjamin Lambot&lt;/b&gt;">Imaginé et conçu par <b>Benjamin Lambot</b></span>
+      <span data-en="Made with &lt;b&gt;Claude&lt;/b&gt; (Anthropic)">Réalisé avec <b>Claude</b> (Anthropic)</span>
+      <a href="https://simonlacroix.net/" target="_blank" rel="noopener" data-en="Domain name provided by Simon Lacroix">Nom de domaine fourni par Simon Lacroix</a>
     </div>
-    <a href="../telecharger.html">Découvrir aussi Cyberdeck</a>
+    <a href="../telecharger.html" data-en="Also discover Cyberdeck">Découvrir aussi Cyberdeck</a>
   </div>
 </footer>
 
@@ -440,6 +626,10 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
   els.forEach(e => io.observe(e));
 })();
+const setVer = (id, n, fr, en2) => {
+  const e = document.getElementById(id); e.dataset.fr = 'Version ' + n + ' · ' + fr; e.dataset.en = 'Version ' + n + ' · ' + en2;
+  e.textContent = en() ? e.dataset.en : e.dataset.fr;
+};
 // numéro de la dernière version (le bouton passe toujours par telecharger/, qui redirige vers GitHub)
 (async () => {
   try {
@@ -448,12 +638,77 @@
     const all = await r.json();
     const rel = all.filter(x => /^halo-\d+$/.test(x.tag_name) && !x.draft && !x.prerelease)
       .sort((a, b) => +b.tag_name.slice(5) - +a.tag_name.slice(5))[0];
-    if (rel) document.getElementById('ver').textContent = 'Version ' + rel.tag_name.slice(5) + ' · Android 10 ou plus · fichier APK';
+    if (rel) setVer('ver', rel.tag_name.slice(5), 'Android 10 ou plus · fichier APK', 'Android 10 or later · APK file');
     const lite = all.filter(x => /^halolite-\d+$/.test(x.tag_name) && !x.draft && !x.prerelease)
       .sort((a, b) => +b.tag_name.slice(9) - +a.tag_name.slice(9))[0];
-    if (lite) document.getElementById('lver').textContent = 'Version ' + lite.tag_name.slice(9) + ' · Android 5 ou plus · fichier APK';
+    if (lite) setVer('lver', lite.tag_name.slice(9), 'Android 5 ou plus · fichier APK', 'Android 5 or later · APK file');
   } catch (e) {}
 })();
+// langue : français ou anglais (choix gardé sur cet appareil ; sinon celle du navigateur)
+const en = () => document.documentElement.lang === 'en';
+{
+  const els = [...document.querySelectorAll('[data-en]')];
+  els.forEach(e => e.dataset.fr = e.innerHTML);
+  const fr = document.getElementById('lfr'), enb = document.getElementById('len');
+  const set = (l, save) => {
+    document.documentElement.lang = l;
+    els.forEach(e => e.innerHTML = l === 'en' ? e.dataset.en : e.dataset.fr);
+    fr.setAttribute('aria-pressed', l === 'fr'); enb.setAttribute('aria-pressed', l === 'en');
+    if (save) try { localStorage.setItem('halo-lang', l); } catch (e) {}
+    document.dispatchEvent(new Event('halolang'));
+  };
+  let l = null; try { l = localStorage.getItem('halo-lang'); } catch (e) {}
+  if (l !== 'fr' && l !== 'en') l = (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  fr.addEventListener('click', () => set('fr', true)); enb.addEventListener('click', () => set('en', true));
+  set(l, false);
+}
+// îlot : les états, en boucle tant qu'on n'en a pas choisi un
+{
+  const ico = {
+    wifi: '<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".6"/></svg>',
+    timer: '<svg viewBox="0 0 24 24" class="a"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+    buds: '<svg viewBox="0 0 24 24" class="a"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>'
+  };
+  const cam = '<span class="cam"></span>';
+  const S = [
+    { n: 'Au repos', ne: 'At rest', w: 132, cap: 'Rien en cours : le Wi-Fi et la 4G, sans encombrer l\'écran.', ce: 'Nothing going on: just Wi-Fi and 4G, without cluttering the screen.', h: '<span class="x">' + ico.wifi + '</span>' + cam + '<span class="x">4G</span>' },
+    { n: 'Musique', ne: 'Music', w: 250, big: 1, cap: 'Le morceau en cours. Touche l\'îlot pour la pochette et les commandes.', ce: 'The song playing. Tap the island for the cover and the controls.', h: '<span class="x"><span class="art"></span><span class="lbl">Neon Skyline</span></span><span class="x eq"><i></i><i></i><i></i></span>' },
+    { n: 'Minuteur', ne: 'Timer', w: 170, cap: 'Le temps restant reste visible, même dans une autre appli.', ce: 'The time left stays visible, even in another app.', h: '<span class="x">' + ico.timer + '</span>' + cam + '<span class="x a">09:42</span>' },
+    { n: 'Écouteurs', ne: 'Earbuds', w: 230, big: 1, cap: 'À la connexion : le nom de tes écouteurs et leur batterie.', ce: 'When they connect: your earbuds\' name and battery.', h: () => '<span class="x">' + ico.buds + '<span class="lbl">' + (en() ? 'Earbuds' : 'Écouteurs') + '</span></span><span class="x a">82 %</span>' },
+    { n: 'Caché', ne: 'Hidden', w: 26, tuck: 1, cap: 'Il se replie derrière la caméra. Touche-la pour le faire revenir.', ce: 'It tucks behind the camera. Tap it to bring it back.', h: '' }
+  ];
+  const di = document.getElementById('di'), cap = document.getElementById('cap'), pick = document.getElementById('pick');
+  pick.innerHTML = S.map((s, i) => '<button type="button" role="tab" id="st' + i + '">' + s.n + '</button>').join('');
+  const btns = [...pick.children];
+  let cur = 0, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = i => {
+    cur = i; const s = S[i];
+    di.className = 'di' + (s.big ? ' big' : '') + (s.tuck ? ' tuck' : '');
+    // l'îlot ne déborde jamais sur l'heure ni la batterie
+    const room = di.parentElement.clientWidth - 2 * 92;
+    const h = typeof s.h === 'function' ? s.h() : s.h;
+    di.style.width = Math.min(s.w, Math.max(room, 40)) + 'px'; di.innerHTML = h; cap.textContent = en() ? s.ce : s.cap;
+    btns.forEach((b, k) => b.textContent = en() ? S[k].ne : S[k].n);
+    btns.forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  };
+  btns.forEach((b, i) => b.addEventListener('click', () => { auto = false; show(i); }));
+  pick.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    auto = false; const n = (cur + (e.key === 'ArrowRight' ? 1 : S.length - 1)) % S.length; show(n); btns[n].focus();
+  });
+  di.addEventListener('click', () => { auto = false; show((cur + 1) % S.length); });
+  show(1);
+  addEventListener('resize', () => show(cur));
+  document.addEventListener('halolang', () => show(cur));
+  setInterval(() => { if (auto) show((cur + 1) % S.length); }, 2800);
+}
+// barre latérale : bord gauche ou droit
+{
+  const side = document.getElementById('side'), l = document.getElementById('sl'), r = document.getElementById('sr');
+  const set = left => { side.classList.toggle('left', left); l.setAttribute('aria-pressed', left); r.setAttribute('aria-pressed', !left); };
+  l.addEventListener('click', () => set(true)); r.addEventListener('click', () => set(false));
+}
+
 </script>
 </body>
 </html>
